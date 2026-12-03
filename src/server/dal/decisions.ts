@@ -9,6 +9,7 @@ import type { UnplacedReason } from '@/domain/planning-vocabulary';
 import { canSeeProject, managedFacilities, projectVisibility } from '@/domain/rights';
 import { getDb } from '@/server/db/client';
 import { conflicts, incidents, planRuns, projects, proposals, resources, scenarios, testNeeds } from '@/server/db/schema';
+import type { DB, Tx } from '@/server/db/types';
 import type { Viewer } from '@/server/viewer';
 
 export type DecisionItem =
@@ -27,10 +28,11 @@ export interface DecisionQueue {
 
 const EMPTY: DecisionQueue = { items: [], openProposals: 0, openConflicts: 0 };
 
-export async function decisionQueue(viewer: Viewer): Promise<DecisionQueue> {
+/** `q`: a transaction when called by the projection of the published tasks (src/server/tasks/projection.ts). */
+export async function decisionQueue(viewer: Viewer, q?: DB | Tx): Promise<DecisionQueue> {
   const role = viewer.role;
   if (role !== 'rd_director' && role !== 'coordinator' && role !== 'safety') return EMPTY;
-  const db = await getDb();
+  const db = q ?? (await getDb());
   const pv = projectVisibility(role, viewer.assignments);
   const mine = managedFacilities(role, viewer.assignments);
   const label = (n: { ref: string; projectCode: string; entityCode: string; confidential: boolean }) =>

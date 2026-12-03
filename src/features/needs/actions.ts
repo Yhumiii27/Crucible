@@ -17,6 +17,7 @@ import { writeAudit } from '@/server/db/helpers';
 import { bookings, projectMilestones, projects, resources, testNeeds, testTypes } from '@/server/db/schema';
 import type { Tx } from '@/server/db/types';
 import { getViewer, type Viewer } from '@/server/session';
+import { rebuildPublishedTasks } from '@/server/tasks/projection';
 
 export type ActionResult = { ok: true; warnings?: string[] } | { ok: false; error: string };
 
@@ -180,6 +181,8 @@ export async function withdrawNeedAction(_prev: ActionResult | null, fd: FormDat
     code = n.projectCode;
     await tx.update(testNeeds).set({ status: 'withdrawn', withdrawnReason: reason, updatedAt: new Date() }).where(eq(testNeeds.id, id));
     await writeAudit(tx, audit(v, 'Needs', `Need ${n.ref}`, 'status: open → withdrawn', { entityType: 'need', entityId: id, projectCode: code, reason }));
+    // Contract taches-v1: a withdrawn need is no longer to place.
+    await rebuildPublishedTasks(tx, await businessNow(tx));
     return { ok: true };
   });
   if (r.ok) revalidate(code);

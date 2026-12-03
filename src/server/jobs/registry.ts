@@ -3,7 +3,7 @@ import 'server-only';
 // MATRIX_URL or MATRIX_DECLARATIONS_DIR is set), the hourly read of the other tools' views (CR-060), the daily maintenance
 // reminders (CR-073), the webhooks of the bench systems every minute (CR-083), the daily purge of the counts of the limits of attempts (CR-079), and the daily run of the proposal
 // engine (F-3: it proposes every day, a person confirms), and from delivery 5 the e-mails of the notifications, the arbitration
-// reminders, the weekly recap and the weekly snapshots of the utilisation.
+// reminders, the weekly recap and the weekly snapshots of the utilisation; and the projection of the published tasks every 15 minutes.
 import path from 'node:path';
 import { deliverWebhooks } from '@/server/api/webhooks';
 import { backupSchema } from '@/server/backup';
@@ -20,6 +20,7 @@ import { remindMaintenance, remindOverdueArbitrations, weeklyRecap } from '@/ser
 import { sendPendingMail } from '@/server/notify/mail';
 import { runEngine } from '@/server/planning/engine-run';
 import { computeWeeklySnapshots } from '@/server/planning/snapshots';
+import { rebuildPublishedTasks } from '@/server/tasks/projection';
 import type { Job } from './runner';
 
 export function crucibleJobs(h: PostgresHandle): Job[] {
@@ -60,6 +61,16 @@ export function crucibleJobs(h: PostgresHandle): Job[] {
         const [today, now] = await Promise.all([businessToday(), businessNow()]);
         const r = await h.db.transaction((tx) => runEngine(tx, { trigger: 'nightly', by: { name: 'Crucible (nightly run)', userId: null, role: null }, today, now }));
         return `${r.ref}: ${r.result.proposals.length} proposals, ${r.conflicts} conflicts`;
+      },
+    },
+    {
+      // Contract taches-v1 (Norma 2.4): the projection of the published tasks, for the role changes and the closed rows' expiry.
+      name: 'tasks-projection',
+      everyMin: 15,
+      enabled: !!cfg.database,
+      async run() {
+        const now = await businessNow();
+        return `${await h.db.transaction((tx) => rebuildPublishedTasks(tx, now))} open task rows`;
       },
     },
     {

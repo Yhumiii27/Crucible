@@ -23,6 +23,7 @@ import {
 import type { DB, Tx } from '@/server/db/types';
 import { calendarsOf, rulesOf } from '@/server/dal/resources';
 import { notify, usersWithRole } from '@/server/notify';
+import { rebuildPublishedTasks } from '@/server/tasks/projection';
 
 type Q = DB | Tx;
 const ms = (d: Date) => d.getTime();
@@ -201,5 +202,7 @@ export async function runEngine(tx: Tx, opts: { trigger: 'manual' | 'nightly'; b
     change: `engine run (${opts.trigger}): ${result.proposals.length} proposals, ${sheets.length} conflicts, ${result.unplaced.length} not placed`,
     after: { ruleVersion: ctx.ruleVersion, ...summary },
   });
+  // Contract taches-v1: the published tasks follow the new proposals, conflicts and unplaced needs.
+  await rebuildPublishedTasks(tx, opts.now);
   return { runId: run.id, ref, result, conflicts: sheets.length };
 }

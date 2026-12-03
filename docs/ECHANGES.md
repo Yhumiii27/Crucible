@@ -60,12 +60,30 @@ d’ailleurs : `crucible_app` n’a aucun droit d’écriture ailleurs.
 | `crucible.pub_moyens` (`0005_share_resources`) | Keystone, Vigie, Matrix | moyens d’essai |
 | `crucible.pub_reservations` (`0005_share_resources`) | Keystone, Vigie, Matrix | réservations ; projets confidentiels masqués (S-7) |
 | `crucible.pub_occupation_hebdo` (`0009_share_weekly`) | Matrix | instantanés hebdomadaires d’occupation (X-4) |
+| `crucible.pub_taches` (requête de référence `PUB_TACHES` de `src/server/publications/definitions.ts`, **à appliquer par Matrix**, aucune migration) | Matrix (`matrix.pub_taches`) | tâches et approbations ouvertes de « À décider » et celles fermées depuis moins de 30 jours (contrat `norma/contrats/taches-v1.md`, Norma 2.4) |
 
 Ce sont des contrats : jamais de colonne retirée, renommée, déplacée ou de type changé ; une nouvelle colonne va en fin de
 vue, sinon une vue `_v2`. Depuis M-18, Matrix les reprend (`partage/14-reprise-publications.sql` : propriétaire
 `matrix_gestion`, mêmes nom, colonnes, commentaire et lecteurs) et en est la seule définition. Tables qu’elles lisent :
-`audit_entries`, `bookings`, `resources`, `facilities`, `projects`, `weekly_snapshots` — avant de supprimer ou renommer une
+`audit_entries`, `bookings`, `resources`, `facilities`, `projects`, `weekly_snapshots`, `published_tasks` — avant de supprimer ou renommer une
 de leurs colonnes, une entrée dans le `REQUESTS.md` de Matrix (la migration échouerait : la vue en dépend).
+
+**`crucible.pub_taches` (contrat taches-v1, décembre 2026).** Une ligne par élément de « À décider » (`decisionQueue` de
+`src/server/dal/decisions.ts` : la règle de routage de l’écran, rien de nouveau) et par destinataire : conflit à arbitrer
+(`conflict`, approbation, échéance A-6 ; aussi au responsable sécurité, qui peut opposer son veto), scénario de reprise ou
+d’urgence soumis (`scenario`, approbation), propositions de créneaux du dernier passage du moteur (`proposals`,
+approbation), besoin non placé (`unplaced_need`, tâche). Table de projection `published_tasks` (migration
+`0034_published_tasks`, contraintes de format), réécrite par `rebuildPublishedTasks` (`src/server/tasks/projection.ts`) dans la
+transaction de chaque écriture qui ouvre ou ferme une décision (passage du moteur, propositions acceptées ou refusées,
+conflit décidé ou veto, scénario soumis ou décidé, besoin retiré) et par la tâche `tasks-projection` toutes les 15 minutes ;
+un élément sorti de toutes les files reste 30 jours à l’état `faite` (un scénario porte `approuvee` / `refusee`). Phase 1 :
+`actions` = `ouvrir`, `decision_a_distance` faux (le contrat exclut les arbitrages à options et les scénarios de Crucible de
+toute décision à distance), `sensible` faux. Destinataire : `personne_id` = identifiant Clavis (`users.entra_object_id`, posé
+à la première connexion) ; une personne encore inconnue de Clavis n’est pas publiée. Titres neutres (références, règle ou
+moyen en concurrence, nombres) : jamais le nom d’un projet ; `projet` = code Keystone d’un projet non confidentiel,
+jamais celui d’un projet confidentiel. Lien profond absolu `CRUCIBLE_PUBLIC_URL` + page de décision. Test de contrat :
+`src/server/tasks/projection.test.ts` (colonnes et ordre du contrat, `rowProblems` de la charte). Demande à Matrix :
+[`DEMANDES-MATRIX.md`](DEMANDES-MATRIX.md) M-TA (brouillon).
 
 ## 5. Ce que les autres écrivent chez Crucible
 

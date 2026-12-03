@@ -52,6 +52,11 @@ export async function getUserAccount(userId: string, today: string, q?: Q, grant
   return (await accountsWhere(q ?? (await getDb()), eq(users.id, userId), today, granted))[0] ?? null;
 }
 
+/** Every active account with its roles in force on `today` (the projection of the published tasks). */
+export async function activeAccounts(q: Q, today: string): Promise<UserAccount[]> {
+  return accountsWhere(q, eq(users.active, true), today);
+}
+
 export async function accountByEmail(email: string, today: string, q?: Q): Promise<UserAccount | null> {
   return (await accountsWhere(q ?? (await getDb()), eq(users.email, email.toLowerCase()), today))[0] ?? null;
 }

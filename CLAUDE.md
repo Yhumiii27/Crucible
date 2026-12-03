@@ -207,6 +207,11 @@ Matrix (shared PostgreSQL server). Their repositories can be added read-only to 
   `@norma/charte/ds/theme`). The database and host of the shared server are never hard-coded: `deploy/compose.shared.yaml`
   builds DATABASE_URL from `ATRIUM_PG_HOST` / `ATRIUM_PG_DB` (defaults: today's names until Matrix renames the server;
   `docs/EXPLOITATION.md` § 4.0).
+- **Published tasks (contract taches-v1, Norma 2.4; Dec 2026)**: the "To decide" queue (`decisionQueue`) is projected per recipient into
+  `published_tasks` (`drizzle/0034`; `src/domain/published-tasks.ts`, `src/server/tasks/projection.ts` `rebuildPublishedTasks`, called in
+  every transaction that opens or closes a decision and by the job `tasks-projection` every 15 minutes); reference query `PUB_TACHES` of
+  `src/server/publications/definitions.ts` (Matrix applies `crucible.pub_taches`, request M-TA drafted in `docs/DEMANDES-MATRIX.md`);
+  neutral titles, never a confidential project; `decision_a_distance` false.
 - **Logo, Norma 2.3.0** (owner, 25 Nov 2026; `norma/charte/COQUE.md` § 8 bis): the brand of the sidebar and of the top bar is the
   charter's `ToolLogo code="crucible"` (`@norma/charte/ds/ToolLogo`, 26 px, 20 px in the top bar), also on the pages outside the shell
   (sign-in…); the favicon is `src/app/icon.svg`, a copy of `norma/charte/logos/crucible.svg` (checked by `src/app/icon.test.ts`).

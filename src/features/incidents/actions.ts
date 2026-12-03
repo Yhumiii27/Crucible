@@ -19,6 +19,7 @@ import type { Tx } from '@/server/db/types';
 import { notify, usersWithRole } from '@/server/notify';
 import { applyScenario, buildScenario, saveScenario, type BuiltScenario } from '@/server/planning/scenarios';
 import { getViewer, type Viewer } from '@/server/session';
+import { rebuildPublishedTasks } from '@/server/tasks/projection';
 
 export type ActionResult = { ok: true; warnings?: string[] } | { ok: false; error: string };
 
@@ -202,6 +203,8 @@ export async function decideScenarioAction(_prev: ActionResult | null, fd: FormD
     }
     await tx.update(scenarios).set({ status: decision === 'accept' ? 'accepted' : 'rejected', decidedByName: v.name, decidedAt: now, decisionReason: reason }).where(eq(scenarios.id, id));
     await writeAudit(tx, { actorName: v.name, actorUserId: v.userId, actorRole: v.role, objectRef: `Scenario ${sc.ref}`, area: 'Incidents', change: `status: submitted → ${decision === 'accept' ? 'accepted' : 'rejected'}`, reason, after: { warnings } });
+    // Contract taches-v1: the published tasks follow the decision in the same transaction.
+    await rebuildPublishedTasks(tx, now);
     return { ok: true, warnings };
   });
   if (r.ok) revalidate();

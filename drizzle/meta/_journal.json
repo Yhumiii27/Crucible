@@ -239,6 +239,13 @@
       "when": 1795529528019,
       "tag": "0033_formats_in_database",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796290777132,
+      "tag": "0034_published_tasks",
+      "breakpoints": true
     }
   ]
 }

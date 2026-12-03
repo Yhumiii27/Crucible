@@ -28,6 +28,7 @@ import { currentRuleSet, runEngine } from '@/server/planning/engine-run';
 import { slotFacts } from '@/server/planning/slot-facts';
 import { notify } from '@/server/notify';
 import { getViewer, type Viewer } from '@/server/session';
+import { rebuildPublishedTasks } from '@/server/tasks/projection';
 
 export type ActionResult = { ok: true; warnings?: string[] } | { ok: false; error: string };
 
@@ -439,6 +440,8 @@ export async function acceptProposalsAction(_prev: ActionResult | null, fd: Form
       accepted++;
     }
     if (!accepted) return { ok: false, error: refused.join(' — ') || 'Choose the proposals to accept' };
+    // Contract taches-v1: the published tasks follow the decision in the same transaction.
+    await rebuildPublishedTasks(tx, now);
     return { ok: true, warnings: [`${accepted} bookings confirmed`, ...refused] };
   });
   if (r.ok) revalidate('/propose', '/planning', '/my/needs', '/my/schedule', '/load', '/');
@@ -457,6 +460,8 @@ export async function rejectProposalAction(id: string): Promise<ActionResult> {
     if (row.p.status !== 'proposed') return { ok: false, error: 'This proposal is no longer open' };
     await tx.update(proposals).set({ status: 'rejected', decidedByName: v.name, decidedAt: now }).where(eq(proposals.id, id));
     await writeAudit(tx, audit(v, 'Planning', `Need ${row.needRef}`, 'proposal rejected', { entityType: 'proposal', entityId: id, projectCode: row.projectCode }));
+    // Contract taches-v1: the published tasks follow the decision in the same transaction.
+    await rebuildPublishedTasks(tx, now);
     return { ok: true };
   });
   if (r.ok) revalidate('/propose');
@@ -488,6 +493,8 @@ export async function decideConflictAction(_prev: ActionResult | null, fd: FormD
     // Minutes drafted by the assistant (spec 04 §2): the audit row cites the exchange; the decider chose and signed.
     const assistant = await citationOf(tx, v, String(fd.get('assistantTurn') ?? ''));
     await writeAudit(tx, audit(v, 'Planning', `Conflict ${c.ref}`, `decided: ${optionKey}${assistant ? ` · prepared with the assistant · ${assistant}` : ''}`, { entityType: 'conflict', entityId: id, reason, after: { optionKey, order: option.order, ruleInvoked, ...(assistant ? { assistant } : {}) } }));
+    // Contract taches-v1: the published tasks follow the decision in the same transaction.
+    await rebuildPublishedTasks(tx, now);
     return { ok: true };
   });
   if (r.ok) revalidate('/conflicts', '/propose');
@@ -511,6 +518,8 @@ export async function vetoConflictAction(_prev: ActionResult | null, fd: FormDat
     await tx.insert(arbitrations).values({ conflictId: id, kind: 'veto', ruleInvoked: 'safety veto', reason, decidedByName: v.name, decidedByRole: v.role, decidedAt: now });
     await tx.update(conflicts).set({ status: 'vetoed', dueOn: conflictDueOn(parisParts(now).iso), updatedAt: new Date() }).where(eq(conflicts.id, id));
     await writeAudit(tx, audit(v, 'Planning', `Conflict ${c.ref}`, 'decision vetoed by the safety officer', { entityType: 'conflict', entityId: id, reason }));
+    // Contract taches-v1: the published tasks follow the decision in the same transaction.
+    await rebuildPublishedTasks(tx, now);
     return { ok: true };
   });
   if (r.ok) revalidate('/conflicts', '/propose');
