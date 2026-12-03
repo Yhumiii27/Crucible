@@ -11,8 +11,8 @@ import { describe, expect, it } from 'vitest';
 const DIR = path.join(process.cwd(), 'drizzle');
 /** Migrations written before M-18 that create the pub_ views (kept as applied). */
 const BEFORE_M18 = new Set(['0002_share_journal.sql', '0005_share_resources.sql', '0009_share_weekly.sql']);
-/** Tables read by the published views (pub_journal, pub_moyens, pub_reservations, pub_occupation_hebdo). */
-const PUBLISHED_TABLES = ['audit_entries', 'bookings', 'resources', 'facilities', 'projects', 'weekly_snapshots'];
+/** Tables read by the published views (pub_journal, pub_moyens, pub_reservations, pub_occupation_hebdo) and by the reference query of pub_taches. */
+const PUBLISHED_TABLES = ['audit_entries', 'bookings', 'resources', 'facilities', 'projects', 'weekly_snapshots', 'published_tasks'];
 
 const migrations = fs.readdirSync(DIR).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
 

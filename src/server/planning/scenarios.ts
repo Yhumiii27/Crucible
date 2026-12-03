@@ -18,6 +18,7 @@ import type { Tx } from '@/server/db/types';
 import { notify } from '@/server/notify';
 import { engineInput, type RunBy } from './engine-run';
 import { slotFacts } from './slot-facts';
+import { rebuildPublishedTasks } from '@/server/tasks/projection';
 
 const ms = (d: Date) => d.getTime();
 
@@ -98,6 +99,8 @@ export async function saveScenario(tx: Tx, s: BuiltScenario, opts: { incidentId:
     moves: s.moves as unknown as Record<string, unknown>[], impacts: s.impacts as unknown as Record<string, unknown>[], ruleVersion: s.ruleVersion,
     status: opts.status, createdByName: opts.by.name, createdAt: opts.now,
   }).returning({ id: scenarios.id });
+  // Contract taches-v1: a submitted scenario waits for its deciders.
+  if (opts.status === 'submitted') await rebuildPublishedTasks(tx, opts.now);
   return { id: row.id, ref };
 }
 

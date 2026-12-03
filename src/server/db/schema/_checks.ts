@@ -53,6 +53,12 @@ export const NEED_STATUSES = ['open', 'withdrawn'] as const;
 export const JOB_STATUSES = ['ok', 'error'] as const;
 export const RATE_BUCKETS = ['sign_in', 'search', 'export', 'assistant', 'device', 'calendar', 'api'] as const;
 export const RESULT_OUTCOMES = ['pass', 'fail', 'retest', 'inconclusive'] as const;
+// Published tasks (contract norma/contrats/taches-v1.md § 2): the lists of the charter's task-rules.ts.
+export const TASK_NATURES = ['tache', 'approbation'] as const;
+export const TASK_STATES = ['a_faire', 'en_cours', 'en_attente', 'faite', 'annulee'] as const;
+export const TASK_RESULTS = ['approuvee', 'refusee'] as const;
+export const TASK_PRIORITIES = ['normale', 'haute'] as const;
+export const TASK_ACTIONS = ['ouvrir', 'commenter', 'approuver', 'refuser', 'demarrer', 'suspendre', 'reprendre', 'terminer'] as const;
 
 // ── Shapes ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** Codes typed in the administration (entities, sites, facilities, projects, resources, skills, test types…). */

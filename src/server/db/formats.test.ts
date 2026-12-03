@@ -17,6 +17,7 @@ import { RATE_BUCKETS } from '@/domain/rate-limit';
 import { INCIDENT_KINDS, INCIDENT_STATUSES, NOTIFICATION_KINDS, SCENARIO_KINDS, SCENARIO_STATUSES } from '@/domain/recovery-vocabulary';
 import { BOOKING_STATUSES, GRANULARITIES, RESOURCE_KINDS, RESOURCE_STATUSES, RULE_REASONS, RULE_STATUSES, UNAVAILABILITY_KINDS } from '@/domain/resources';
 import { RESULT_OUTCOMES } from '@/domain/results';
+import { TASK_ACTIONS, TASK_NATURES, TASK_STATES } from '@norma/charte/ds/task-rules';
 import * as C from './schema/_checks';
 import './schema';
 
@@ -58,6 +59,12 @@ const SAME: [string, readonly unknown[], readonly unknown[]][] = [
   ['NEED_STATUSES', C.NEED_STATUSES, NEED_STATUSES],
   ['RATE_BUCKETS', C.RATE_BUCKETS, RATE_BUCKETS],
   ['RESULT_OUTCOMES', C.RESULT_OUTCOMES, RESULT_OUTCOMES],
+  // Published tasks: the lists of the contract taches-v1 (Norma's charter).
+  ['TASK_NATURES', C.TASK_NATURES, TASK_NATURES],
+  ['TASK_STATES', C.TASK_STATES, TASK_STATES],
+  ['TASK_ACTIONS', C.TASK_ACTIONS, TASK_ACTIONS],
+  ['TASK_RESULTS', C.TASK_RESULTS, ['approuvee', 'refusee']],
+  ['TASK_PRIORITIES', C.TASK_PRIORITIES, ['normale', 'haute']],
 ];
 
 describe('value lists of the CHECKs', () => {

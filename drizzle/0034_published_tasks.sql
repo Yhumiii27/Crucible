@@ -1,0 +1,38 @@
+CREATE TABLE "crucible"."published_tasks" (
+	"task_id" text NOT NULL,
+	"user_id" uuid NOT NULL,
+	"person_id" uuid,
+	"nature" text NOT NULL,
+	"type" text NOT NULL,
+	"type_label" text NOT NULL,
+	"type_label_en" text NOT NULL,
+	"object_ref" text,
+	"title" text NOT NULL,
+	"state" text NOT NULL,
+	"result" text,
+	"due_on" date,
+	"priority" text NOT NULL,
+	"actions" text[] NOT NULL,
+	"project_code" text,
+	"link" text NOT NULL,
+	"version" text NOT NULL,
+	"created_at" timestamp with time zone NOT NULL,
+	"updated_at" timestamp with time zone NOT NULL,
+	CONSTRAINT "published_tasks_task_id_user_id_pk" PRIMARY KEY("task_id","user_id"),
+	CONSTRAINT "published_tasks_task_id_shape" CHECK ("crucible"."published_tasks"."task_id" ~ '^[a-z_]+:[A-Z]{1,2}-[0-9]{4}-[0-9]{4,}$'),
+	CONSTRAINT "published_tasks_nature_domain" CHECK ("crucible"."published_tasks"."nature" in ('tache', 'approbation')),
+	CONSTRAINT "published_tasks_type_shape" CHECK ("crucible"."published_tasks"."type" ~ '^[a-z][a-z_]{1,39}$'),
+	CONSTRAINT "published_tasks_type_label_filled" CHECK (length(btrim("crucible"."published_tasks"."type_label")) > 0),
+	CONSTRAINT "published_tasks_type_label_en_filled" CHECK (length(btrim("crucible"."published_tasks"."type_label_en")) > 0),
+	CONSTRAINT "published_tasks_title_filled" CHECK (length(btrim("crucible"."published_tasks"."title")) > 0),
+	CONSTRAINT "published_tasks_state_domain" CHECK ("crucible"."published_tasks"."state" in ('a_faire', 'en_cours', 'en_attente', 'faite', 'annulee')),
+	CONSTRAINT "published_tasks_result_domain" CHECK ("crucible"."published_tasks"."result" in ('approuvee', 'refusee')),
+	CONSTRAINT "published_tasks_result_decided" CHECK ("crucible"."published_tasks"."result" is null or ("crucible"."published_tasks"."nature" = 'approbation' and "crucible"."published_tasks"."state" = 'faite')),
+	CONSTRAINT "published_tasks_priority_domain" CHECK ("crucible"."published_tasks"."priority" in ('normale', 'haute')),
+	CONSTRAINT "published_tasks_actions_known" CHECK (cardinality("crucible"."published_tasks"."actions") > 0 and "crucible"."published_tasks"."actions" <@ array['ouvrir', 'commenter', 'approuver', 'refuser', 'demarrer', 'suspendre', 'reprendre', 'terminer']::text[]),
+	CONSTRAINT "published_tasks_link_shape" CHECK ("crucible"."published_tasks"."link" ~ '^https?://'),
+	CONSTRAINT "published_tasks_version_filled" CHECK (length(btrim("crucible"."published_tasks"."version")) > 0)
+);
+--> statement-breakpoint
+ALTER TABLE "crucible"."published_tasks" ADD CONSTRAINT "published_tasks_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "crucible"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "published_tasks_user_idx" ON "crucible"."published_tasks" USING btree ("user_id");
