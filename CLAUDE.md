@@ -221,6 +221,11 @@ Matrix (shared PostgreSQL server). Their repositories can be added read-only to 
   every transaction that opens or closes a decision and by the job `tasks-projection` every 15 minutes); reference query `PUB_TACHES` of
   `src/server/publications/definitions.ts` (Matrix applies `crucible.pub_taches`, request M-TA drafted in `docs/DEMANDES-MATRIX.md`);
   neutral titles, never a confidential project; `decision_a_distance` false.
+- **Glass sidebar, Norma 3.3** (owner, 15 Dec 2026; `norma/charte/COQUE.md` § 2 ter): above 1024 px the sidebar is a floating
+  glass panel, a rail of icons by default that expands over the page when the mouse rests on it and folds back when it
+  leaves (a direct click on an icon opens the page); the person's setting (pin button) is the suite's cookie `atrium-nav`,
+  read by `src/app/(app)/layout.tsx` (`navPrefFromCookies`, passed to `AppShell`); the shell's French comes from `COQUE_FR`
+  (`src/i18n/fr/index.ts`, Norma's wording wins); in the rail the facility switcher keeps only its icon (`sidebar.module.css`).
 - **Logo, Norma 2.3.0** (owner, 25 Nov 2026; `norma/charte/COQUE.md` § 8 bis): the brand of the sidebar and of the top bar is the
   charter's `ToolLogo code="crucible"` (`@norma/charte/ds/ToolLogo`, 26 px, 20 px in the top bar), also on the pages outside the shell
   (sign-in…); the favicon is `src/app/icon.svg`, a copy of `norma/charte/logos/crucible.svg` (checked by `src/app/icon.test.ts`).
