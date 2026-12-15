@@ -4,9 +4,10 @@
 // the signed-in user's account menu instead. The sidebar gets the facilities of the switcher (the viewer's own first) and the
 // counts of its entries: decisions waiting, open proposals and conflicts (delivery 5b), and the badges of the common block — the
 // person's open tasks and approvals in the whole suite (matrix.pub_taches and Crucible's own rows, Norma 2.4). The assistant panel is mounted once here
-// (delivery 6): it keeps its conversation from one screen to the next.
+// (delivery 6): it keeps its conversation from one screen to the next. The sidebar is not wrapped in its own <Suspense>: it
+// hydrates with the shell, so a tap on « Menu » before it hydrated cannot leave the drawer open in state but hidden in the
+// page (its class is computed from the drawer state, and React does not patch a class that differs at hydration).
 import { cookies } from 'next/headers';
-import { Suspense } from 'react';
 import { inArray } from 'drizzle-orm';
 import { baseCounts } from '@norma/charte/ds/task-rules';
 import { ClockProvider } from '@/components/app/clock';
@@ -56,18 +57,16 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
         <AppShell
           nav={navPrefFromCookies((n) => jar.get(n)?.value)}
           sidebar={
-            <Suspense>
-              <Sidebar
-                role={viewer.role}
-                personas={personas}
-                account={entra ? { name: viewer.name, initials: viewer.initials, role: viewer.role, roles: viewer.roles } : null}
-                facilities={facilities}
-                lastFacility={jar.get('crucible-facility')?.value ?? null}
-                folded={folded}
-                badges={{ decide: queue.items.length, propose: queue.openProposals, conflicts: queue.openConflicts }}
-                counts={baseCounts(tasks.rows)}
-              />
-            </Suspense>
+            <Sidebar
+              role={viewer.role}
+              personas={personas}
+              account={entra ? { name: viewer.name, initials: viewer.initials, role: viewer.role, roles: viewer.roles } : null}
+              facilities={facilities}
+              lastFacility={jar.get('crucible-facility')?.value ?? null}
+              folded={folded}
+              badges={{ decide: queue.items.length, propose: queue.openProposals, conflicts: queue.openConflicts }}
+              counts={baseCounts(tasks.rows)}
+            />
           }
           topbar={<TopBar lang={lang} theme={theme} />}
         >
