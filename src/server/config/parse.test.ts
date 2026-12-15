@@ -130,4 +130,14 @@ describe('parseConfig', () => {
     const prod = parse({ NODE_ENV: 'production', CRUCIBLE_AUTH: 'demo', CRUCIBLE_MAIL_TRANSPORT: 'file', CRUCIBLE_MAIL_DIR: 'mail' });
     expect(vars(prod.warnings)).toContain('CRUCIBLE_PUBLIC_URL');
   });
+
+  it('tasks of the whole suite (Norma 2.4): simulation with the demo data set, else off; views on request; never simulated in production', () => {
+    expect(parse({}).config.suiteTasks).toBe('simulation');
+    expect(parse({ CRUCIBLE_SEED: 'production', CRUCIBLE_AUTH: 'entra' }).config.suiteTasks).toBe('off');
+    expect(parse({ CRUCIBLE_SUITE_TASKS: 'views' }).config.suiteTasks).toBe('views');
+    const sim = parse({ CRUCIBLE_SEED: 'production', CRUCIBLE_SUITE_TASKS: 'simulation' });
+    expect(vars(sim.errors)).toContain('CRUCIBLE_SUITE_TASKS');
+    expect(sim.config.suiteTasks).toBe('off');
+    expect(vars(parse({ CRUCIBLE_SUITE_TASKS: 'on' }).errors)).toEqual(['CRUCIBLE_SUITE_TASKS']);
+  });
 });

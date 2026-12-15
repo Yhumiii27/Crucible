@@ -41,7 +41,7 @@ export const RULE_STATUS_LABEL: Record<RuleStatus, string> = { proposed: 'Awaiti
 export const BOOKING_STATUSES = ['requested', 'confirmed', 'in_progress', 'done', 'cancelled', 'no_show'] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
-  requested: 'Requested', confirmed: 'Confirmed', in_progress: 'In progress', done: 'Done', cancelled: 'Cancelled', no_show: 'Not held',
+  requested: 'Requested', confirmed: 'Confirmed', in_progress: 'In progress', done: 'Finished', cancelled: 'Cancelled', no_show: 'Not held',
 };
 
 /** Statuses that hold the resource (capacity, exclusions, occupation). A request does not hold it yet. */

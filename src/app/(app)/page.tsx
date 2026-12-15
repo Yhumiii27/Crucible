@@ -1,7 +1,11 @@
 // Home (docs/spec/05; delivery 5b after Keystone's home): greeting, the figures of the viewer's work, then — for those who
 // decide — what waits for their decision, for those who plan the facilities the load of the next 8 weeks, for those who see
-// the bookings the tests of the next 7 days, for those who enter needs their open needs.
+// the bookings the tests of the next 7 days, for those who enter needs their open needs. The « To handle » box (Norma 2.4,
+// COQUE.md § 2 bis.2) shows the first open tasks and approvals of the other tools of the suite and links to My tasks;
+// Crucible's own are the « To decide » card.
 import Link from 'next/link';
+import { isOpen, shownTitle, sortTasks } from '@norma/charte/ds/task-rules';
+import { TOOL_NAMES } from '@norma/charte/ds/base-nav';
 import { KpiGrid, KpiTile } from '@/components/app/Kpi';
 import { SectionCard } from '@/components/app/SectionCard';
 import { PageHeader } from '@/components/app/shell/page-header';
@@ -18,6 +22,7 @@ import { businessToday } from '@/server/clock';
 import { decisionQueue } from '@/server/dal/decisions';
 import { DETAIL_WEEKS, loadScreen, myNeeds } from '@/server/dal/needs';
 import { upcomingBookings } from '@/server/dal/resources';
+import { allTasksOf } from '@/server/dal/tasks';
 import { visibleFacilities, visibleProjects } from '@/server/dal/visibility';
 import { getI18n, getViewer } from '@/server/session';
 import s from './home.module.css';
@@ -27,14 +32,16 @@ const WEEKS = 8;
 export default async function HomePage() {
   const [{ t, lang }, viewer, today] = await Promise.all([getI18n(), getViewer(), businessToday()]);
   const admin = viewer.role === 'admin';
-  const [facilities, projects, load, needs, queue, week] = await Promise.all([
+  const [facilities, projects, load, needs, queue, week, tasks] = await Promise.all([
     visibleFacilities(viewer),
     visibleProjects(viewer),
     canSee(viewer.role, 'load') ? loadScreen(viewer, today) : null,
     canSee(viewer.role, 'my-needs') ? myNeeds(viewer, today) : null,
     canSee(viewer.role, 'decide') ? decisionQueue(viewer) : null,
     admin ? [] : upcomingBookings(viewer, today, 7),
+    allTasksOf(viewer, today),
   ]);
+  const toHandle = sortTasks(tasks.rows.filter((r) => r.outil !== 'crucible' && isOpen(r))).slice(0, 3);
   const scopes = viewer.assignments.filter((a) => a.role === viewer.role).map((a) => a.scopeRef ?? t('Whole group'));
   const bottlenecks = load?.signals.filter((x) => x.kind === 'bottleneck' && x.weeksAhead < DETAIL_WEEKS) ?? [];
   const needsAhead = load?.needs.filter((n) => n.spread && n.spread.remainingHours > 0) ?? [];
@@ -64,6 +71,19 @@ export default async function HomePage() {
         {!admin && viewer.role !== 'technician' && !load && <KpiTile label={t('Visible projects')} value={projects.length} size="lg" />}
         {admin && <KpiTile label={t('Active profile')} value={t(ROLE_LABEL[viewer.role])} size="lg" />}
       </KpiGrid>
+
+      {toHandle.length > 0 && (
+        <SectionCard title={t('To handle')} hint={t('First tasks and approvals of the other tools')} actions={<Link href="/my/tasks">{t('My tasks')}</Link>}>
+          <ul className={s.list}>
+            {toHandle.map((r) => (
+              <li key={`${r.outil}:${r.tache_id}`}>
+                <a href={r.lien} target="_blank" rel="noopener">{shownTitle(r, 'crucible')}</a>{' '}
+                <span className="text-muted">· {TOOL_NAMES[r.outil as keyof typeof TOOL_NAMES] ?? r.outil} · {r.objet_ref ?? r.type_libelle}{r.echeance ? ` · ${fmtDate(r.echeance, lang)}` : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </SectionCard>
+      )}
 
       {(queue || load) && (
         <div className={s.row}>

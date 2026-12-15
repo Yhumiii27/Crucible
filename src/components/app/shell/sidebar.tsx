@@ -1,6 +1,7 @@
 'use client';
-// Sidebar (derived from Keystone's shell through Arche's delivery 4b, docs/spec/05): brand, page search (⌘K), fixed entries,
-// then the Planning, Facility, Reference, Steering and Administration sections — collapsible (cookie crucible-nav), their
+// Sidebar (derived from Keystone's shell through Arche's delivery 4b, docs/spec/05): brand, page search (⌘K), the common block
+// of the suite (Norma 2.4, COQUE.md § 2 bis: `BaseNav` — Home, My tasks, My approvals, Test planning, My test needs; badges of
+// the person's open tasks and approvals in the whole suite), then the Planning, Facility, Reference, Steering and Administration sections — collapsible (cookie crucible-nav), their
 // entries grouped by theme, with counts (decisions waiting, open proposals and conflicts, inspections due). The Facility section
 // holds the facility switcher (Keystone's project switcher: my facilities / all I see, search); its entries are the tabs of the
 // facility of the URL, else the last one used (cookie crucible-facility). At the bottom the "View as" switcher (demo mode) or
@@ -9,6 +10,8 @@
 import { Buildings, CalendarX, CurrencyEur, Package, Plugs, CaretDown, CaretUpDown, Check, Eye, Flask, Gauge, ListChecks, MagnifyingGlass, SealCheck, SignOut, Toolbox, Wrench } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { useCoque } from '@norma/charte/ds/AppShell';
+import { BaseNav, BASE_ICONS } from '@norma/charte/ds/BaseNav';
+import { baseNav } from '@norma/charte/ds/base-nav';
 import { Sidebar as CoqueSidebar, NavEntry as NavEntryLink, NavList, NavSection, NavSections, PageSearch, type PageHit } from '@norma/charte/ds/Sidebar';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties } from 'react';
@@ -20,7 +23,7 @@ import { SCREEN_ICONS } from '@/config/screen-icons';
 import { AUTH_PATHS } from '@/domain/auth';
 import { useI18n } from '@/i18n/client';
 import { setViewAs, switchRole } from '@/server/actions/preferences';
-import { buildNav, swapFacilityInPath, type NavEntry } from './nav-model';
+import { buildNav, hiddenBaseEntries, swapFacilityInPath, type NavEntry } from './nav-model';
 import picker from './header.module.css';
 import styles from './sidebar.module.css';
 import { ToolLogo } from '@norma/charte/ds/ToolLogo';
@@ -62,6 +65,8 @@ export interface SidebarProps {
   folded: string[];
   /** Counts next to an entry, by entry key. */
   badges?: Partial<Record<string, number>>;
+  /** Badges of the common block: open tasks and approvals of the person in the whole suite (`baseCounts`). */
+  counts?: { tasks: number; approvals: number };
 }
 
 const TAB_ICONS: Record<string, Icon> = { 'facility:resources': Flask, 'facility:calendar': CalendarX, 'facility:inspections': SealCheck, 'facility:maintenance': Wrench, 'facility:forms': ListChecks, 'facility:equipment': Toolbox, 'facility:measurement': Gauge, 'facility:api': Plugs, 'facility:rates': CurrencyEur, 'facility:consumables': Package };
@@ -90,7 +95,7 @@ function useDismiss(open: boolean, setOpen: (v: boolean) => void) {
   return ref;
 }
 
-export function Sidebar({ role, personas, account, facilities, lastFacility, folded: initialFolded, badges = {} }: SidebarProps) {
+export function Sidebar({ role, personas, account, facilities, lastFacility, folded: initialFolded, badges = {}, counts }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
   const tab = useSearchParams().get('tab');
@@ -113,14 +118,18 @@ export function Sidebar({ role, personas, account, facilities, lastFacility, fol
 
   const iconOf = (n: NavEntry): Icon => TAB_ICONS[n.icon] ?? SCREEN_ICONS[n.icon as keyof typeof SCREEN_ICONS] ?? Eye;
   // Every page the viewer may open, for the ⌘K page search (a facility tab without a facility chosen is not one).
+  const hidden = hiddenBaseEntries(role);
   const pages: PageHit[] = useMemo(
     () => [
-      ...nav.fixed.map((e) => ({ e, section: undefined as string | undefined })),
-      ...nav.sections.flatMap((sec) => sec.groups.flatMap((g) => g.entries.map((e) => ({ e, section: t(sec.label) })))),
-    ]
-      .filter(({ e }) => e.href)
-      .map(({ e, section }) => ({ href: e.href!, label: t(e.label), section, icon: iconOf(e), badge: badges[e.key] || undefined })),
-    [nav, t, badges],
+      ...baseNav('crucible', { counts, hidden: hiddenBaseEntries(role) }).map((e) => ({ href: e.href, label: t(e.label), icon: BASE_ICONS[e.icon], badge: e.badge || undefined })),
+      ...[
+        ...nav.fixed.map((e) => ({ e, section: undefined as string | undefined })),
+        ...nav.sections.flatMap((sec) => sec.groups.flatMap((g) => g.entries.map((e) => ({ e, section: t(sec.label) })))),
+      ]
+        .filter(({ e }) => e.href)
+        .map(({ e, section }) => ({ href: e.href!, label: t(e.label), section, icon: iconOf(e), badge: badges[e.key] || undefined })),
+    ],
+    [nav, t, badges, counts, role],
   );
   const sectionBadge = (sec: (typeof nav.sections)[number]) => sec.groups.reduce((n, g) => n + g.entries.reduce((m, e) => m + (badges[e.key] ?? 0), 0), 0);
 
@@ -141,7 +150,8 @@ export function Sidebar({ role, personas, account, facilities, lastFacility, fol
   return (
     <CoqueSidebar name="Crucible" logo={<ToolLogo code="crucible" />} footer={account ? <AccountMenu account={account} /> : <ViewAs role={role} personas={personas} />}>
       <PageSearch pages={pages}>
-        <NavList>{nav.fixed.map((n) => entry(n, false))}</NavList>
+        <BaseNav tool="crucible" counts={counts} hidden={hidden} />
+        {nav.fixed.length > 0 && <NavList>{nav.fixed.map((n) => entry(n, false))}</NavList>}
         <NavSections>
           {nav.sections.map((sec) => {
             const open = !folded.includes(sec.key) || sec.active;

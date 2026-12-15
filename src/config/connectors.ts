@@ -27,6 +27,8 @@ export const READ_CONNECTORS: readonly ConnectorDef[] = [
   { view: 'vigie.pub_suspensions_essais', tool: 'Vigie', use: 'Tests suspended during an outside intervention', request: 'V-2 · M-21', delivery: 'L22' },
   { view: 'matrix.pub_sites', tool: 'Matrix', use: 'Sites of the facilities', request: 'M-6', delivery: 'L1' },
   { view: 'matrix.pub_filiales', tool: 'Matrix', use: 'Entities sharing the facilities', request: 'M-6', delivery: 'L1' },
+  { view: 'matrix.pub_taches', tool: 'Matrix', use: 'Tasks and approvals of the whole suite (My tasks, My approvals)', request: 'Norma 2.4 · CR-N07', delivery: 'N2.4' },
+  { view: 'matrix.pub_taches_sources', tool: 'Matrix', use: 'Sources of the tasks that cannot be read', request: 'Norma 2.4 · CR-N07', delivery: 'N2.4' },
 ];
 
 /** Views Crucible publishes, and who reads them. */

@@ -1,11 +1,13 @@
 // App shell (Norma 2.0, charte/COQUE.md § 1 and § 8): the charte's AppShell — 232px sidebar | main, and up to 1024 px the top
 // bar (menu button, name, language / display pair) with the sidebar as a drawer. Demo mode: "View as" at the bottom of the sidebar; Entra mode:
 // the signed-in user's account menu instead. The sidebar gets the facilities of the switcher (the viewer's own first) and the
-// counts of its entries: decisions waiting, open proposals and conflicts (delivery 5b). The assistant panel is mounted once here
+// counts of its entries: decisions waiting, open proposals and conflicts (delivery 5b), and the badges of the common block — the
+// person's open tasks and approvals in the whole suite (matrix.pub_taches and Crucible's own rows, Norma 2.4). The assistant panel is mounted once here
 // (delivery 6): it keeps its conversation from one screen to the next.
 import { cookies } from 'next/headers';
 import { Suspense } from 'react';
 import { inArray } from 'drizzle-orm';
+import { baseCounts } from '@norma/charte/ds/task-rules';
 import { ClockProvider } from '@/components/app/clock';
 import { AppShell } from '@norma/charte/ds/AppShell';
 import { TopBar } from '@/components/app/shell/prefs';
@@ -23,6 +25,7 @@ import { businessToday } from '@/server/clock';
 import { getDb } from '@/server/db/client';
 import { resources } from '@/server/db/schema';
 import { decisionQueue } from '@/server/dal/decisions';
+import { allTasksOf } from '@/server/dal/tasks';
 import { visibleFacilities } from '@/server/dal/visibility';
 import { initialsOf } from '@/server/viewer';
 import { DEMO_PERSONAS, getI18n, getTheme, getViewer } from '@/server/session';
@@ -43,7 +46,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
   const facilities = facs
     .map((f) => ({ code: f.code, name: dataText(f.name, lang), sub: `${f.operatorEntityCode} · ${counts.get(f.code) ?? 0} ${t('resources')}`, mine: mine.includes(f.code) }))
     .sort((a, b) => Number(b.mine) - Number(a.mine));
-  const queue = await decisionQueue(viewer);
+  const [queue, tasks] = await Promise.all([decisionQueue(viewer), allTasksOf(viewer, today)]);
   const folded = (jar.get('crucible-nav')?.value ?? '').split(',').filter(Boolean);
   return (
     <ClockProvider today={today}>
@@ -59,6 +62,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
                 lastFacility={jar.get('crucible-facility')?.value ?? null}
                 folded={folded}
                 badges={{ decide: queue.items.length, propose: queue.openProposals, conflicts: queue.openConflicts }}
+                counts={baseCounts(tasks.rows)}
               />
             </Suspense>
           }

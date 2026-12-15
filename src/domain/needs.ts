@@ -27,7 +27,7 @@ export const NEED_LEVEL_LABEL: Record<NeedLevel, string> = { forecast: 'Forecast
 /** A need stays open until its author (or a planner) withdraws it; how much of it is booked is computed, never stored. */
 export const NEED_STATUSES = ['open', 'withdrawn'] as const;
 export type NeedStatus = (typeof NEED_STATUSES)[number];
-export const NEED_STATUS_LABEL: Record<NeedStatus, string> = { open: 'Open', withdrawn: 'Withdrawn' };
+export const NEED_STATUS_LABEL: Record<NeedStatus, string> = { open: 'Ongoing', withdrawn: 'Withdrawn' };
 
 /** Working days of notice asked for a request (F-5), unless a sharing agreement sets another for the partner (A-3). */
 export const DEFAULT_NOTICE_WORKDAYS = 10;

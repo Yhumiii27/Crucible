@@ -8,13 +8,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import SAME from './same-in-french.json';
-import { FR_FILES } from './fr';
+import { FR_CHARTER, FR_FILES } from './fr';
 import { FR_RULES } from './fr-rules';
 import { frExact } from './translate';
 
 const SRC = path.join(process.cwd(), 'src');
 // Norma's components Crucible renders (norma/charte/ds): their strings go through Crucible's t(), so their French is here too.
-const NORMA_USED = ['ThemeToggle.tsx', 'AppShell.tsx', 'Sidebar.tsx', 'PageHeader.tsx', 'HeaderActions.tsx', 'HeaderTools.tsx', 'Drawer.tsx'].map((f) =>
+const NORMA_USED = ['ThemeToggle.tsx', 'AppShell.tsx', 'Sidebar.tsx', 'PageHeader.tsx', 'HeaderActions.tsx', 'HeaderTools.tsx', 'Drawer.tsx', 'BaseNav.tsx', 'MyTasks.tsx', 'MyApprovals.tsx', 'TaskParts.tsx'].map((f) =>
   path.join(process.cwd(), 'norma', 'charte', 'ds', f),
 );
 const EXCLUDED_DIRS = new Set([path.join(SRC, 'test')]);
@@ -90,6 +90,7 @@ describe('French completeness', () => {
         const prev = seen.get(en);
         if (prev !== undefined && prev !== fr) conflicts.push(`${file}: "${en}" → "${fr}" / "${prev}"`);
         seen.set(en, fr);
+        if (Object.hasOwn(FR_CHARTER, en) && FR_CHARTER[en] !== fr) conflicts.push(`${file}: "${en}" → "${fr}" / charter "${FR_CHARTER[en]}"`);
       }
     expect(conflicts).toEqual([]);
   });

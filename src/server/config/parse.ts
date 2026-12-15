@@ -63,9 +63,18 @@ export interface CrucibleConfig {
    * (Anthropic) with the API key, once the IT department has validated the provider and the hosting region.
    */
   ai: { provider: 'off' | 'claude'; apiKey: string | null; model: string; fallbacks: boolean };
+  /**
+   * Tasks and approvals of the whole suite (CRUCIBLE_SUITE_TASKS, Norma 2.4, contract taches-v1 § 4): `views` = read
+   * matrix.pub_taches and pub_taches_sources; `simulation` = fictitious rows of the other tools (demonstration); `off` = Crucible's
+   * own rows only. Default: simulation with CRUCIBLE_SEED=demo, else off.
+   */
+  suiteTasks: SuiteTasksMode;
   /** Secret values present in the environment: the logger masks them wherever they appear. */
   secrets: string[];
 }
+
+export const SUITE_TASKS_MODES = ['off', 'simulation', 'views'] as const;
+export type SuiteTasksMode = (typeof SUITE_TASKS_MODES)[number];
 
 export const MAIL_TRANSPORTS = ['none', 'file', 'smtp', 'graph'] as const;
 export type MailTransport = (typeof MAIL_TRANSPORTS)[number];
@@ -170,6 +179,8 @@ const VARS = {
   CRUCIBLE_MAIL_FROM: z.string().refine((v) => normaliseEmail(v) != null, 'must be an e-mail address').optional(),
   // AI assistant (spec 04, I-3): off unless "claude" AND a key; the key is passed explicitly to the SDK, so no other credential
   // found on the machine switches it on. CRUCIBLE_AI_FALLBACKS=off drops the server-side refusal fallback (a model without it).
+  // Tasks and approvals of the whole suite read in matrix.pub_taches (Norma 2.4): off | simulation | views.
+  CRUCIBLE_SUITE_TASKS: z.enum(SUITE_TASKS_MODES, { message: 'must be "off", "simulation" or "views"' }).optional(),
   CRUCIBLE_AI: z.string().transform((v) => v.toLowerCase()).pipe(z.enum(['off', 'claude'], { message: 'must be "off" or "claude"' })).optional(),
   ANTHROPIC_API_KEY: z.string().min(8, 'is too short').optional(),
   CRUCIBLE_AI_MODEL: z.string().regex(/^[a-z0-9][a-z0-9.\-]{2,80}$/i, 'must be a model id').optional(),
@@ -274,6 +285,9 @@ export function parseConfig(env: Record<string, string | undefined>, opts: { cwd
     warnings.push({ variable: 'CRUCIBLE_PUBLIC_URL', message: 'is not set: the e-mails carry relative links' });
   if (v.CRUCIBLE_AI === 'claude' && !v.ANTHROPIC_API_KEY && !errors.some((e) => e.variable === 'ANTHROPIC_API_KEY'))
     errors.push({ variable: 'ANTHROPIC_API_KEY', message: 'is required with CRUCIBLE_AI=claude' });
+  const suiteTasks: SuiteTasksMode = v.CRUCIBLE_SUITE_TASKS ?? ((v.CRUCIBLE_SEED ?? 'demo') === 'demo' ? 'simulation' : 'off');
+  if (suiteTasks === 'simulation' && v.CRUCIBLE_SEED === 'production')
+    errors.push({ variable: 'CRUCIBLE_SUITE_TASKS', message: 'must not be "simulation" with CRUCIBLE_SEED=production (the simulation serves fictitious rows)' });
   const secrets = [...SECRET_VARIABLES.map((n) => v[n] as string | undefined), urlPassword(v.DATABASE_URL), urlPassword(v.MATRIX_URL), urlPassword(v.CRUCIBLE_SMTP_URL)].filter((s): s is string => !!s && s.length >= 4);
 
   return {
@@ -308,6 +322,7 @@ export function parseConfig(env: Record<string, string | undefined>, opts: { cwd
         model: v.CRUCIBLE_AI_MODEL ?? DEFAULT_AI_MODEL,
         fallbacks: v.CRUCIBLE_AI_FALLBACKS !== 'off',
       },
+      suiteTasks: suiteTasks === 'simulation' && v.CRUCIBLE_SEED === 'production' ? 'off' : suiteTasks,
       secrets: [...new Set(secrets)],
     },
   };

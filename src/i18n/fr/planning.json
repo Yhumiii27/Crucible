@@ -1,7 +1,7 @@
 {
   "A skill mapped to a Cursus title is read from Cursus for the people with a matricule (S-3).": "Une compétence rattachée à un titre Cursus est lue dans Cursus pour les personnes qui ont un matricule (S-3).",
   "A test type on another resource than its nominal one. The engine proposes a validated substitution only: the host facility’s manager validates, with the technical referent and the Codex justification; the safety officer’s opinion is asked for hazardous matter (R-4).": "Un type d’essai sur un autre moyen que son moyen nominal. Le moteur ne propose qu’une substitution validée : le responsable de l’installation d’accueil valide, avec le référent technique et la justification Codex ; l’avis du référent sécurité est demandé pour les matières dangereuses (R-4).",
-  "All": "Tout",
+  "All": "Toutes",
   "As proposed": "Comme proposé",
   "Codex reference of the technical justification": "Référence Codex de la justification technique",
   "Cursus title": "Titre Cursus",

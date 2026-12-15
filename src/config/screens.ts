@@ -6,7 +6,7 @@
 import type { RoleKey } from './roles';
 
 export type ScreenId =
-  | 'home' | 'notifications' | 'my-schedule' | 'my-needs' | 'decide'
+  | 'home' | 'tasks' | 'approvals' | 'notifications' | 'my-schedule' | 'my-needs' | 'decide'
   | 'planning' | 'load' | 'propose' | 'conflicts' | 'incidents'
   | 'facilities' | 'facility' | 'projects' | 'project' | 'people' | 'rules'
   | 'dashboard' | 'pilot' | 'report'
@@ -14,7 +14,8 @@ export type ScreenId =
 
 export type Section = 'fixed' | 'planning' | 'facility' | 'reference' | 'steering' | 'admin';
 
-export type Delivery = 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'L6' | 'Pilot' | 'L14';
+/** `N2.4`: the common block of the suite (Norma 2.4, charte/COQUE.md § 2 bis). */
+export type Delivery = 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'L6' | 'Pilot' | 'L14' | 'N2.4';
 
 export interface ScreenDef {
   id: ScreenId;
@@ -43,11 +44,16 @@ const ARBITRATION = 'Proposals & arbitration';
 export const SCREENS: readonly ScreenDef[] = [
   { id: 'home', path: '/', title: 'Home', section: 'fixed', roles: 'all', delivery: 'L1' },
   { id: 'notifications', path: '/notifications', title: 'Notifications', section: 'fixed', roles: BUSINESS, delivery: 'L5', nav: false },
-  { id: 'my-schedule', path: '/my/schedule', title: 'My schedule', section: 'fixed', roles: ['coordinator', 'facility_manager', 'technician'], delivery: 'L2' },
+  // The common block of the suite (Norma 2.4): Home, My tasks, My approvals, then « Test planning » and « My test needs ».
+  { id: 'tasks', path: '/my/tasks', title: 'My tasks', section: 'fixed', roles: 'all', delivery: 'N2.4' },
+  { id: 'approvals', path: '/my/approvals', title: 'My approvals', section: 'fixed', roles: 'all', delivery: 'N2.4' },
   { id: 'my-needs', path: '/my/needs', title: 'My test needs', section: 'fixed', roles: ['project_lead', 'partner'], delivery: 'L3' },
-  { id: 'decide', path: '/my/decisions', title: 'To decide', section: 'fixed', roles: DECIDERS, delivery: 'L5' },
   { id: 'planning', group: PLAN, path: '/planning', title: 'Resource planning', section: 'planning', roles: BUSINESS, delivery: 'L2' },
+  // « My schedule » and « To decide » left the fixed entries for the Planning section (COQUE.md § 2 bis.1): « To decide » is
+  // Crucible's own share of « My approvals », kept as the screen where its decisions are taken.
+  { id: 'my-schedule', group: PLAN, path: '/my/schedule', title: 'My schedule', section: 'planning', roles: ['coordinator', 'facility_manager', 'technician'], delivery: 'L2' },
   { id: 'load', group: PLAN, path: '/load', title: 'Load forecast', section: 'planning', roles: PLANNERS, delivery: 'L3' },
+  { id: 'decide', group: ARBITRATION, path: '/my/decisions', title: 'To decide', section: 'planning', roles: DECIDERS, delivery: 'L5' },
   { id: 'propose', group: ARBITRATION, path: '/propose', title: 'Slot proposals', section: 'planning', roles: ['rd_director', 'coordinator'], delivery: 'L4' },
   { id: 'conflicts', group: ARBITRATION, path: '/conflicts', title: 'Conflicts & arbitration', section: 'planning', roles: ['rd_director', 'coordinator', 'safety'], delivery: 'L4' },
   { id: 'incidents', group: ARBITRATION, path: '/incidents', title: 'Incidents & scenarios', section: 'planning', roles: BUSINESS, delivery: 'L5' },
@@ -84,6 +90,9 @@ export function canSee(role: RoleKey, id: ScreenId): boolean {
   const r = SCREEN_BY_ID[id].roles;
   return r === 'all' || r.includes(role);
 }
+
+/** Screens shown by the common block of the sidebar (Norma 2.4, `BaseNav`), not repeated in the sections. */
+export const BASE_SCREENS: readonly ScreenId[] = ['home', 'tasks', 'approvals', 'planning', 'my-needs'];
 
 /** The URL of a screen (`code` for the screens of one object). */
 export function screenHref(id: ScreenId, params: { code?: string } = {}): string {

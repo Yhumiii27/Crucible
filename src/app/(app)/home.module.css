@@ -21,3 +21,13 @@
   flex-wrap: wrap;
   align-items: flex-start;
 }
+
+/* « To handle » box (Norma 2.4): the first tasks of the other tools. */
+.list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
