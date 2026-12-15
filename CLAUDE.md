@@ -201,6 +201,15 @@ Matrix (shared PostgreSQL server). Their repositories can be added read-only to 
   beyond three the « Actions » menu, where `Folded` / `ActionButton` render as menu rows), status date, assistant (help), bell,
   then the language / display pair `PrefsStack` (`prefs.tsx`), last, and nowhere else; `toolbar` in the charte's `FilterBar`;
   KPI tiles and empty states are the charte's (`coque.css`, tokens only).
+- **Common block of the menus, My tasks / My approvals (Norma 2.4, CR-N07; `norma/charte/COQUE.md` § 2 bis)**: under the ⌘K
+  search, the charte's `BaseNav` — Home, My tasks `/my/tasks`, My approvals `/my/approvals`, Test planning `/planning`, My test
+  needs `/my/needs` (by right, `hiddenBaseEntries` of `nav-model.ts`; `BASE_SCREENS` are not repeated in the sections) — with the
+  badges `baseCounts`; « My schedule » and « To decide » (Crucible's own share of My approvals, where its decisions are taken)
+  moved to the Planning section. Rows: `allTasksOf` (`src/server/dal/tasks.ts`) = `matrix.pub_taches` filtered on the person's
+  Clavis id and `pour_le_compte_de` (`src/server/integrations/matrix/tasks.ts`, `CRUCIBLE_SUITE_TASKS` off | simulation | views,
+  default simulation with the demo data set, else off; a view not readable = banner « source unavailable », never an error)
+  plus Crucible's own `published_tasks` (shown even when Matrix cannot be read; « This tool » tab), `dedupe`. Home: « To handle »
+  box with the first tasks of the other tools. French of the charte's strings: `TACHES_FR` (`FR_CHARTER`).
 - **Atrium suite, Norma 3.1.0** (owner, 27 Nov 2026): the suite is named Atrium; no file names the former suite or the
   company (the demo partner entity is « Filiale partenaire », code `PARTENAIRE`; the internal one « Groupe », `GROUPE`). The
   display cookie is `atrium-theme`, the former name read as a fallback (`getTheme` through `themeFromCookies` of

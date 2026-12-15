@@ -6,7 +6,7 @@ describe('screen registry', () => {
   it('ids and paths are unique; every profile has at least Home', () => {
     expect(new Set(SCREENS.map((s) => s.id)).size).toBe(SCREENS.length);
     expect(new Set(SCREENS.map((s) => s.path)).size).toBe(SCREENS.length);
-    for (const r of ROLE_KEYS) expect(canSee(r, 'home')).toBe(true);
+    for (const r of ROLE_KEYS) for (const id of ['home', 'tasks', 'approvals'] as const) expect(canSee(r, id)).toBe(true);
   });
 
   it('builds hrefs and matches paths', () => {
@@ -28,6 +28,6 @@ describe('screen registry', () => {
     expect(canSee('rd_director', 'admin-users')).toBe(false);
     expect(canSee('rd_director', 'admin-org')).toBe(true);
     expect(canSee('technician', 'projects')).toBe(false);
-    expect([...BUILT].sort()).toEqual(['admin-connectors', 'admin-org', 'admin-users', 'conflicts', 'dashboard', 'decide', 'facilities', 'facility', 'home', 'incidents', 'load', 'my-needs', 'my-schedule', 'notifications', 'people', 'pilot', 'planning', 'project', 'projects', 'propose', 'report', 'rules']);
+    expect([...BUILT].sort()).toEqual(['admin-connectors', 'admin-org', 'admin-users', 'approvals', 'conflicts', 'dashboard', 'decide', 'facilities', 'facility', 'home', 'incidents', 'load', 'my-needs', 'my-schedule', 'notifications', 'people', 'pilot', 'planning', 'project', 'projects', 'propose', 'report', 'rules', 'tasks']);
   });
 });

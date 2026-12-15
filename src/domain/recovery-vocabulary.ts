@@ -7,7 +7,7 @@ export const INCIDENT_KIND_LABEL: Record<IncidentKind, string> = { breakdown: 'B
 
 export const INCIDENT_STATUSES = ['open', 'closed'] as const;
 export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
-export const INCIDENT_STATUS_LABEL: Record<IncidentStatus, string> = { open: 'Open', closed: 'Closed' };
+export const INCIDENT_STATUS_LABEL: Record<IncidentStatus, string> = { open: 'Ongoing', closed: 'Closed' };
 
 /** A recovery scenario (after an incident), an urgency scenario, or a what-if simulation that is never applied. */
 export const SCENARIO_KINDS = ['recovery', 'urgency', 'what_if'] as const;

@@ -74,7 +74,7 @@ export function CalendarFeedForm({ resources }: { resources: Opt[] }) {
   const [scope, setScope] = useState('mine');
   return (
     <form action={run} className={s.form}>
-      <Field label={t('Calendar')} htmlFor="cf-scope" required>
+      <Field label={t('Calendar feed')} htmlFor="cf-scope" required>
         <Select id="cf-scope" name="scope" value={scope} onChange={(e) => setScope(e.target.value)}
           options={[{ value: 'mine', label: t('My tests') }, ...(resources.length ? [{ value: 'resource', label: t('A resource') }] : [])]} />
       </Field>

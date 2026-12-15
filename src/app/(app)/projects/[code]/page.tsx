@@ -78,7 +78,7 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[code
                 <Th>{t('Milestone')}</Th>
                 <Th>{t('Date')}</Th>
                 <Th>{t('Criticality')}</Th>
-                <Th>{t('Source')}</Th>
+                <Th>{t('Origin')}</Th>
                 {manage && <Th />}
               </tr>
             </thead>
