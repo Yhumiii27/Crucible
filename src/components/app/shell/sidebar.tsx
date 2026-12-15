@@ -232,7 +232,7 @@ function FacilitySwitcher({ options, current }: { options: FacilityOption[]; cur
   };
   return (
     <div ref={ref} className={styles.facPick}>
-      <button type="button" className={styles.facBtn} onClick={() => setOpen((o) => !o)} aria-haspopup="true" aria-expanded={open}>
+      <button type="button" className={styles.facBtn} onClick={() => setOpen((o) => !o)} aria-haspopup="true" aria-expanded={open} title={cur ? cur.name : t('Choose a facility')}>
         <Buildings size={14} className={picker.accentIcon} />
         <span className={styles.facWho}>
           <span className={styles.facCode}>{cur ? cur.name : t('Choose a facility')}</span>

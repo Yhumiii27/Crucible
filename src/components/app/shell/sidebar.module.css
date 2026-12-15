@@ -173,3 +173,26 @@
     min-height: var(--touch-target);
   }
 }
+
+/* Sidebar reduced to its rail of icons (Norma 3.3, COQUE.md § 2 ter, > 1024 px): the facility switcher keeps its building
+   icon, centred; its name is read by assistive technologies only, like the entries' labels. */
+@media (min-width: 1025px) {
+  :global(.coque-side.is-narrow) .facPick {
+    margin: 2px 0 4px;
+  }
+  :global(.coque-side.is-narrow) .facBtn {
+    justify-content: center;
+    padding: 7px 0;
+  }
+  :global(.coque-side.is-narrow) .facWho {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :global(.coque-side.is-narrow) .facBtn > :last-child {
+    display: none;
+  }
+}

@@ -1,15 +1,18 @@
-// App shell (Norma 2.0, charte/COQUE.md § 1 and § 8): the charte's AppShell — 232px sidebar | main, and up to 1024 px the top
+// App shell (Norma 2.0, charte/COQUE.md § 1 and § 8): the charte's AppShell — the glass sidebar (Norma 3.3, § 2 ter: a rail of
+// icons by default, the person's setting read from the suite's cookie atrium-nav so the first render does not jump) | main, and up to 1024 px the top
 // bar (menu button, name, language / display pair) with the sidebar as a drawer. Demo mode: "View as" at the bottom of the sidebar; Entra mode:
 // the signed-in user's account menu instead. The sidebar gets the facilities of the switcher (the viewer's own first) and the
 // counts of its entries: decisions waiting, open proposals and conflicts (delivery 5b), and the badges of the common block — the
 // person's open tasks and approvals in the whole suite (matrix.pub_taches and Crucible's own rows, Norma 2.4). The assistant panel is mounted once here
-// (delivery 6): it keeps its conversation from one screen to the next.
+// (delivery 6): it keeps its conversation from one screen to the next. The sidebar is not wrapped in its own <Suspense>: it
+// hydrates with the shell, so a tap on « Menu » before it hydrated cannot leave the drawer open in state but hidden in the
+// page (its class is computed from the drawer state, and React does not patch a class that differs at hydration).
 import { cookies } from 'next/headers';
-import { Suspense } from 'react';
 import { inArray } from 'drizzle-orm';
 import { baseCounts } from '@norma/charte/ds/task-rules';
 import { ClockProvider } from '@/components/app/clock';
 import { AppShell } from '@norma/charte/ds/AppShell';
+import { navPrefFromCookies } from '@norma/charte/ds/nav-mode';
 import { TopBar } from '@/components/app/shell/prefs';
 import { Sidebar } from '@/components/app/shell/sidebar';
 import { ToastProvider } from '@/components/ds/Toast';
@@ -52,19 +55,18 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
     <ClockProvider today={today}>
       <ToastProvider>
         <AppShell
+          nav={navPrefFromCookies((n) => jar.get(n)?.value)}
           sidebar={
-            <Suspense>
-              <Sidebar
-                role={viewer.role}
-                personas={personas}
-                account={entra ? { name: viewer.name, initials: viewer.initials, role: viewer.role, roles: viewer.roles } : null}
-                facilities={facilities}
-                lastFacility={jar.get('crucible-facility')?.value ?? null}
-                folded={folded}
-                badges={{ decide: queue.items.length, propose: queue.openProposals, conflicts: queue.openConflicts }}
-                counts={baseCounts(tasks.rows)}
-              />
-            </Suspense>
+            <Sidebar
+              role={viewer.role}
+              personas={personas}
+              account={entra ? { name: viewer.name, initials: viewer.initials, role: viewer.role, roles: viewer.roles } : null}
+              facilities={facilities}
+              lastFacility={jar.get('crucible-facility')?.value ?? null}
+              folded={folded}
+              badges={{ decide: queue.items.length, propose: queue.openProposals, conflicts: queue.openConflicts }}
+              counts={baseCounts(tasks.rows)}
+            />
           }
           topbar={<TopBar lang={lang} theme={theme} />}
         >
