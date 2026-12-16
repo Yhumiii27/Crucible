@@ -1,32 +1,34 @@
 'use client';
-// Sidebar (derived from Keystone's shell through Arche's delivery 4b, docs/spec/05): brand, page search (⌘K), the common block
-// of the suite (Norma 2.4, COQUE.md § 2 bis: `BaseNav` — Home, My tasks, My approvals, Test planning, My test needs; badges of
-// the person's open tasks and approvals in the whole suite), then the Planning, Facility, Reference, Steering and Administration sections — collapsible (cookie crucible-nav), their
-// entries grouped by theme, with counts (decisions waiting, open proposals and conflicts, inspections due). The Facility section
-// holds the facility switcher (Keystone's project switcher: my facilities / all I see, search); its entries are the tabs of the
-// facility of the URL, else the last one used (cookie crucible-facility). At the bottom the "View as" switcher (demo mode) or
-// the account menu (Entra mode). Rendered with the charte's components (Norma 2.0, charte/COQUE.md § 2: Sidebar, PageSearch,
-// NavList, NavSection, NavEntry; classes of coque.css). The language / display pair and the bell are in the page header.
-import { Buildings, CalendarX, CurrencyEur, Package, Plugs, CaretDown, CaretUpDown, Check, Eye, Flask, Gauge, ListChecks, MagnifyingGlass, SealCheck, SignOut, Toolbox, Wrench } from '@phosphor-icons/react/dist/ssr';
+// Sidebar (derived from Keystone's shell through Arche's delivery 4b, docs/spec/05), one level (Norma 3.4, charte/COQUE.md
+// § 2 quater, owner 16 Dec 2026): brand, page search (⌘K), the common block of the suite (Norma 2.4, § 2 bis: `BaseNav` —
+// Home, My tasks, My approvals, Test planning, My test needs; badges of the person's open tasks and approvals in the whole
+// suite), then one icon per section — Planning, Facilities, Reference, Steering, Administration — opening its pages in an
+// accordion (expanded bar) or a flyout (rail), with counts (decisions waiting, open proposals and conflicts). The facility
+// sheet is one entry of the Facilities section (the facility of the URL, else the last one used, cookie crucible-facility);
+// its tabs are on the sheet and its switcher in the sheet's header. At the bottom the person alone: "View as" (demo mode) or
+// the account menu (Entra mode). Rendered with the charte's components (Sidebar, PageSearch, BaseNav, RailSections,
+// RailSection, NavEntry). The language / display pair and the bell are in the page header.
+import { Buildings, CalendarBlank, CaretUpDown, ChartBar, Check, Eye, GearSix, Stack, SignOut } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
-import { useCoque } from '@norma/charte/ds/AppShell';
 import { BaseNav, BASE_ICONS } from '@norma/charte/ds/BaseNav';
 import { baseNav } from '@norma/charte/ds/base-nav';
-import { Sidebar as CoqueSidebar, NavEntry as NavEntryLink, NavList, NavSection, NavSections, PageSearch, type PageHit } from '@norma/charte/ds/Sidebar';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties } from 'react';
-import { createPortal } from 'react-dom';
+import { RailSection, RailSections } from '@norma/charte/ds/RailNav';
+import { Sidebar as CoqueSidebar, NavEntry as NavEntryLink, PageSearch, type PageHit } from '@norma/charte/ds/Sidebar';
+import { usePathname } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { cx } from '@/components/ds/cx';
-import { Segmented } from '@/components/ds/Segmented';
 import { ROLE_LABEL, type RoleKey } from '@/config/roles';
 import { SCREEN_ICONS } from '@/config/screen-icons';
+import type { Section } from '@/config/screens';
 import { AUTH_PATHS } from '@/domain/auth';
 import { useI18n } from '@/i18n/client';
 import { setViewAs, switchRole } from '@/server/actions/preferences';
-import { buildNav, hiddenBaseEntries, swapFacilityInPath, type NavEntry } from './nav-model';
-import picker from './header.module.css';
+import type { FacilityOption } from './facility-switcher';
+import { buildNav, hiddenBaseEntries, type NavEntry, type NavSection } from './nav-model';
 import styles from './sidebar.module.css';
 import { ToolLogo } from '@norma/charte/ds/ToolLogo';
+
+export type { FacilityOption };
 
 export interface SidebarPersona {
   role: RoleKey;
@@ -41,16 +43,6 @@ export interface SidebarAccount {
   roles: RoleKey[];
 }
 
-/** A facility of the switcher, labels already displayed (typed text shown as typed). */
-export interface FacilityOption {
-  code: string;
-  name: string;
-  /** "GROUPE · 3 resources". */
-  sub: string;
-  /** A facility the viewer manages or coordinates. */
-  mine: boolean;
-}
-
 export interface SidebarProps {
   role: RoleKey;
   /** Demo mode: one persona per profile. */
@@ -61,20 +53,14 @@ export interface SidebarProps {
   facilities: FacilityOption[];
   /** Last facility used (cookie crucible-facility), if still visible. */
   lastFacility: string | null;
-  /** Sections folded by the viewer (cookie crucible-nav). */
-  folded: string[];
   /** Counts next to an entry, by entry key. */
   badges?: Partial<Record<string, number>>;
   /** Badges of the common block: open tasks and approvals of the person in the whole suite (`baseCounts`). */
   counts?: { tasks: number; approvals: number };
 }
 
-const TAB_ICONS: Record<string, Icon> = { 'facility:resources': Flask, 'facility:calendar': CalendarX, 'facility:inspections': SealCheck, 'facility:maintenance': Wrench, 'facility:forms': ListChecks, 'facility:equipment': Toolbox, 'facility:measurement': Gauge, 'facility:api': Plugs, 'facility:rates': CurrencyEur, 'facility:consumables': Package };
-
-const YEAR = 60 * 60 * 24 * 365;
-const setCookie = (name: string, value: string) => {
-  document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${YEAR}; samesite=lax`;
-};
+/** Icon of each section in the rail (COQUE.md § 2 quater: required). */
+const SECTION_ICONS: Record<Exclude<Section, 'fixed'>, Icon> = { planning: CalendarBlank, facility: Buildings, reference: Stack, steering: ChartBar, admin: GearSix };
 
 /** Closes a popover on an outside click and on Escape. */
 function useDismiss(open: boolean, setOpen: (v: boolean) => void) {
@@ -95,188 +81,46 @@ function useDismiss(open: boolean, setOpen: (v: boolean) => void) {
   return ref;
 }
 
-export function Sidebar({ role, personas, account, facilities, lastFacility, folded: initialFolded, badges = {}, counts }: SidebarProps) {
+export function Sidebar({ role, personas, account, facilities, lastFacility, badges = {}, counts }: SidebarProps) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const tab = useSearchParams().get('tab');
-  const known = new Set(facilities.map((c) => c.code));
+  const known = new Map(facilities.map((c) => [c.code, c]));
   // Without a facility in the URL: the last one used, else the viewer's first own facility, else the first one they see.
   const fallback = (lastFacility && known.has(lastFacility) ? lastFacility : null) ?? facilities.find((c) => c.mine)?.code ?? facilities[0]?.code ?? null;
-  const nav = buildNav(role, pathname, tab, fallback);
-  const [folded, setFolded] = useState<string[]>(initialFolded);
+  const nav = buildNav(role, pathname, fallback);
 
-  // The facility of the URL becomes the last one used.
-  useEffect(() => {
-    if (nav.facility && known.has(nav.facility) && nav.facility !== lastFacility) setCookie('crucible-facility', nav.facility);
-  });
-
-  const toggle = (key: string) => {
-    const next = folded.includes(key) ? folded.filter((k) => k !== key) : [...folded, key];
-    setFolded(next);
-    setCookie('crucible-nav', next.join(','));
-  };
-
-  const iconOf = (n: NavEntry): Icon => TAB_ICONS[n.icon] ?? SCREEN_ICONS[n.icon as keyof typeof SCREEN_ICONS] ?? Eye;
-  // Every page the viewer may open, for the ⌘K page search (a facility tab without a facility chosen is not one).
+  const iconOf = (n: NavEntry): Icon => SCREEN_ICONS[n.icon] ?? Eye;
+  // The current facility's entry: its typed name (or its code), shown as typed.
+  const labelOf = (n: NavEntry) => (n.key === 'facility' ? (known.get(n.label)?.name ?? n.label) : t(n.label));
+  // Every page the viewer may open, for the ⌘K page search.
   const hidden = hiddenBaseEntries(role);
   const pages: PageHit[] = useMemo(
     () => [
       ...baseNav('crucible', { counts, hidden: hiddenBaseEntries(role) }).map((e) => ({ href: e.href, label: t(e.label), icon: BASE_ICONS[e.icon], badge: e.badge || undefined })),
-      ...[
-        ...nav.fixed.map((e) => ({ e, section: undefined as string | undefined })),
-        ...nav.sections.flatMap((sec) => sec.groups.flatMap((g) => g.entries.map((e) => ({ e, section: t(sec.label) })))),
-      ]
-        .filter(({ e }) => e.href)
-        .map(({ e, section }) => ({ href: e.href!, label: t(e.label), section, icon: iconOf(e), badge: badges[e.key] || undefined })),
+      ...nav.sections.flatMap((sec) =>
+        sec.entries.map((e) => ({ href: e.href, label: e.key === 'facility' ? (known.get(e.label)?.name ?? e.label) : t(e.label), section: t(sec.label), icon: SCREEN_ICONS[e.icon] ?? Eye, badge: badges[e.key] || undefined })),
+      ),
     ],
-    [nav, t, badges, counts, role],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [nav, t, badges, counts, role, facilities],
   );
-  const sectionBadge = (sec: (typeof nav.sections)[number]) => sec.groups.reduce((n, g) => n + g.entries.reduce((m, e) => m + (badges[e.key] ?? 0), 0), 0);
-
-  const entry = (n: NavEntry, item: boolean) =>
-    n.href ? (
-      <NavEntryLink key={n.key} href={n.href} label={t(n.label)} icon={iconOf(n)} active={n.active} badge={badges[n.key] || undefined} item={item} />
-    ) : (
-      // A facility tab while no facility is chosen: shown, not a link.
-      <span key={n.key} className={cx('coque-entry', item && 'is-item', styles.disabled)} aria-disabled="true" title={t('Choose a facility first')}>
-        {(() => {
-          const I = iconOf(n);
-          return <I size={16} className="coque-entry-icon" aria-hidden />;
-        })()}
-        <span className="coque-entry-label">{t(n.label)}</span>
-      </span>
-    );
+  const sectionBadge = (sec: NavSection) => sec.entries.reduce((n, e) => n + (badges[e.key] ?? 0), 0);
 
   return (
     <CoqueSidebar name="Crucible" logo={<ToolLogo code="crucible" />} footer={account ? <AccountMenu account={account} /> : <ViewAs role={role} personas={personas} />}>
       <PageSearch pages={pages}>
         <BaseNav tool="crucible" counts={counts} hidden={hidden} />
-        {nav.fixed.length > 0 && <NavList>{nav.fixed.map((n) => entry(n, false))}</NavList>}
-        <NavSections>
-          {nav.sections.map((sec) => {
-            const open = !folded.includes(sec.key) || sec.active;
-            const badge = sectionBadge(sec);
-            return (
-              <NavSection
-                key={sec.key}
-                label={t(sec.label)}
-                open={open}
-                onToggle={() => toggle(sec.key)}
-                bright={sec.active}
-                badge={!open && badge ? badge : undefined}
-                count={!open && !badge ? sec.groups.reduce((n, g) => n + g.entries.length, 0) : undefined}
-              >
-                {sec.key === 'facility' && <FacilitySwitcher options={facilities} current={nav.facility} />}
-                {sec.groups.map((g) => (
-                  <div key={g.label ?? '-'} className={styles.groupBlock}>
-                    {g.label && (
-                      <div className="coque-group" role="presentation">
-                        <span>{t(g.label)}</span>
-                        <span className="coque-group-rule" />
-                      </div>
-                    )}
-                    {g.entries.map((n) => entry(n, true))}
-                  </div>
-                ))}
-              </NavSection>
-            );
-          })}
-        </NavSections>
+        <RailSections>
+          {nav.sections.map((sec) => (
+            <RailSection key={sec.key} label={t(sec.label)} icon={SECTION_ICONS[sec.key]} active={sec.active} badge={sectionBadge(sec) || undefined}>
+              {sec.entries.map((n) => (
+                <NavEntryLink key={n.key} href={n.href} label={labelOf(n)} icon={iconOf(n)} active={n.active} badge={badges[n.key] || undefined} item />
+              ))}
+            </RailSection>
+          ))}
+        </RailSections>
       </PageSearch>
     </CoqueSidebar>
-  );
-}
-
-/** Facility switcher (Keystone's project switcher): my facilities or all I see, search, the same tab of the chosen facility. */
-function FacilitySwitcher({ options, current }: { options: FacilityOption[]; current: string | null }) {
-  const { t } = useI18n();
-  const router = useRouter();
-  const pathname = usePathname();
-  const tab = useSearchParams().get('tab');
-  const [open, setOpen] = useState(false);
-  const mineCount = options.filter((o) => o.mine).length;
-  const [scope, setScope] = useState<'mine' | 'all'>(mineCount ? 'mine' : 'all');
-  const [q, setQ] = useState('');
-  const ref = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState<CSSProperties>({});
-  const { closeNav } = useCoque();
-  // The menu is wider than the sidebar: it opens in a layer of the page, next to the button.
-  useEffect(() => {
-    if (!open) return;
-    const r = ref.current?.getBoundingClientRect();
-    if (r) setPos({ position: 'fixed', top: r.bottom + 4, left: r.left, width: 400, maxHeight: `calc(100vh - ${Math.round(r.bottom) + 16}px)`, overflow: 'auto' });
-    const onDown = (e: MouseEvent) => {
-      const n = e.target as Node;
-      if (!ref.current?.contains(n) && !menuRef.current?.contains(n)) setOpen(false);
-    };
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-  if (!options.length) return null;
-  const cur = options.find((o) => o.code === current) ?? null;
-  const query = q.trim().toLowerCase();
-  const shown = options.filter((o) => (query ? `${o.code} ${o.name} ${o.sub}`.toLowerCase().includes(query) : scope === 'all' || o.mine));
-  const pick = (code: string) => {
-    setOpen(false);
-    setQ('');
-    if (code !== current || !pathname.startsWith('/facilities/')) {
-      router.push(swapFacilityInPath(pathname, tab, code));
-      closeNav();
-    }
-  };
-  return (
-    <div ref={ref} className={styles.facPick}>
-      <button type="button" className={styles.facBtn} onClick={() => setOpen((o) => !o)} aria-haspopup="true" aria-expanded={open} title={cur ? cur.name : t('Choose a facility')}>
-        <Buildings size={14} className={picker.accentIcon} />
-        <span className={styles.facWho}>
-          <span className={styles.facCode}>{cur ? cur.name : t('Choose a facility')}</span>
-          {cur && <span className={styles.facTitle}>{cur.sub}</span>}
-        </span>
-        <CaretDown size={12} className={picker.mutedIcon} />
-      </button>
-      {open &&
-        createPortal(
-          <div ref={menuRef} className={cx('elev-md', picker.pickMenu, styles.facMenu)} style={pos}>
-            <div className={picker.menuHead}>{t('Switch facility')}</div>
-            {mineCount > 0 && mineCount < options.length && (
-              <Segmented
-                className={picker.pickSeg}
-                fullWidth
-                value={scope}
-                onChange={(v) => {
-                  setScope(v);
-                  setQ('');
-                }}
-                options={[
-                  { value: 'mine' as const, label: t('My facilities'), count: mineCount },
-                  { value: 'all' as const, label: t('All I see'), count: options.length },
-                ]}
-              />
-            )}
-            <div className={picker.pickSearch}>
-              <MagnifyingGlass size={13} className={picker.pickSearchIcon} />
-              <input className={cx('input', picker.pickInput)} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search a code or a name…')} aria-label={t('Search a code or a name…')} autoFocus />
-            </div>
-            {shown.map((o) => (
-              <button key={o.code} type="button" aria-current={o.code === current ? 'true' : undefined} className={cx(picker.pickOpt, o.code === current && picker.pickOptOn)} onClick={() => pick(o.code)}>
-                <span className={picker.stack}>
-                  <span className={picker.ellipsis}>{`${o.code} · ${o.name}`}</span>
-                  <span className={picker.optSub}>{o.sub}</span>
-                </span>
-                <span className={picker.optRight}>{o.mine && <span className="tag tag-neutral">{t('I manage it')}</span>}</span>
-              </button>
-            ))}
-            {!shown.length && <span className={picker.menuEmpty}>{t('No facility in this scope')}</span>}
-          </div>,
-          document.body,
-        )}
-    </div>
   );
 }
 

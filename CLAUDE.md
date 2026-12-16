@@ -226,6 +226,11 @@ Matrix (shared PostgreSQL server). Their repositories can be added read-only to 
   leaves (a direct click on an icon opens the page); the person's setting (pin button) is the suite's cookie `atrium-nav`,
   read by `src/app/(app)/layout.tsx` (`navPrefFromCookies`, passed to `AppShell`); the shell's French comes from `COQUE_FR`
   (`src/i18n/fr/index.ts`, Norma's wording wins); in the rail the facility switcher keeps only its icon (`sidebar.module.css`).
+- **One-level sidebar, Norma 3.4** (owner, 16 Dec 2026; `norma/charte/COQUE.md` § 2 quater, CR-N09): the bar is fixed; after
+  `BaseNav`, one `RailSection` per section — Planning, Facilities, Reference, Steering, Administration — (accordion when expanded,
+  flyout in the rail), the person alone in the footer; the facility sheet is one object: its ten tabs are `ObjectTabs` in three
+  groups (`FACILITY_TAB_GROUPS`), each a path `/facilities/[code]/[tab]` (`?tab=` still read), the facility switcher
+  (`facility-switcher.tsx`) right of the title; `railProblem` checked for every profile in `nav-model.test.ts` (rd_director 10 rows).
 - **Logo, Norma 2.3.0** (owner, 25 Nov 2026; `norma/charte/COQUE.md` § 8 bis): the brand of the sidebar and of the top bar is the
   charter's `ToolLogo code="crucible"` (`@norma/charte/ds/ToolLogo`, 26 px, 20 px in the top bar), also on the pages outside the shell
   (sign-in…); the favicon is `src/app/icon.svg`, a copy of `norma/charte/logos/crucible.svg` (checked by `src/app/icon.test.ts`).

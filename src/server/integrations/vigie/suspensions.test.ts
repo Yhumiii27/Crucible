@@ -100,7 +100,7 @@ describe('vigie.pub_suspensions_essais (V-2, M-21)', () => {
     expect([after.status, after.startsAt]).toEqual([b.status, b.startsAt]);
     const n = await t.db.select().from(notifications).where(eq(notifications.kind, 'outside_works'));
     expect(n.length).toBeGreaterThan(0);
-    expect(n[0]).toMatchObject({ bookingId: b.id, href: '/facilities/PDE?tab=calendar' });
+    expect(n[0]).toMatchObject({ bookingId: b.id, href: '/facilities/PDE/calendar' });
     expect(n[0].title).toContain(b.ref);
     // A second read changes nothing and notifies no one again.
     expect(await read()).toMatchObject({ added: 0, changed: 0, removed: 0 });

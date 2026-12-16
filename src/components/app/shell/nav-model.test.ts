@@ -1,65 +1,61 @@
 import { describe, expect, it } from 'vitest';
 import { baseNav, baseNavProblems } from '@norma/charte/ds/base-nav';
-import { buildNav, facilityCodeOf, hiddenBaseEntries, swapFacilityInPath } from './nav-model';
+import { railProblem, railRows } from '@norma/charte/ds/coque-rules';
+import { ROLE_KEYS } from '@/config/roles';
+import { buildNav, facilityCodeOf, facilityTabOf, hiddenBaseEntries, swapFacilityInPath } from './nav-model';
 
 const keys = (es: { key: string }[]) => es.map((e) => e.key);
 
-describe('sidebar model (delivery 5b: themes, Facility section)', () => {
-  it('a project lead: the common block holds Home, the planning and their needs; the arbitration theme, the facility tabs, reference', () => {
-    const home = buildNav('project_lead', '/');
-    expect(keys(home.fixed)).toEqual([]);
-    expect(home.sections.map((s) => s.key)).toEqual(['planning', 'facility', 'reference']);
-    expect(home.sections[0].groups.map((g) => [g.label, keys(g.entries)])).toEqual([['Proposals & arbitration', ['incidents']]]);
-    expect(buildNav('project_lead', '/projects').sections[2].groups[0].entries.find((e) => e.active)?.key).toBe('projects');
+describe('sidebar model (Norma 3.4: one icon per section, the facility sheet as one object)', () => {
+  it('a project lead: the incidents, the facilities with the current one, the projects', () => {
+    const home = buildNav('project_lead', '/', 'LAB67');
+    expect(home.sections.map((s) => [s.key, keys(s.entries)])).toEqual([
+      ['planning', ['incidents']],
+      ['facility', ['facilities', 'facility']],
+      ['reference', ['projects']],
+    ]);
+    expect(buildNav('project_lead', '/projects').sections[2].entries.find((e) => e.active)?.key).toBe('projects');
   });
 
-  it('the coordinator: My schedule and "To decide" in the Planning section, the tabs of the facility of the URL with the active one', () => {
-    const nav = buildNav('coordinator', '/facilities/PDE', 'inspections', 'LAB67');
-    expect(keys(nav.fixed)).toEqual([]);
-    expect(nav.sections[0].groups.map((g) => [g.label, keys(g.entries)])).toEqual([
-      ['Schedule & load', ['my-schedule', 'load']],
-      ['Proposals & arbitration', ['decide', 'propose', 'conflicts', 'incidents']],
-    ]);
-    expect(buildNav('coordinator', '/my/decisions').sections[0].groups[1].entries[0].active).toBe(true);
+  it('the coordinator: My schedule and "To decide" in Planning; on a facility sheet, its entry is active (its tabs are on the sheet)', () => {
+    const nav = buildNav('coordinator', '/facilities/PDE/inspections', 'LAB67');
+    expect(keys(nav.sections[0].entries)).toEqual(['my-schedule', 'load', 'decide', 'propose', 'conflicts', 'incidents']);
+    expect(buildNav('coordinator', '/my/decisions').sections[0].entries.find((e) => e.active)?.key).toBe('decide');
     expect(nav.facility).toBe('PDE');
     const fac = nav.sections.find((s) => s.key === 'facility')!;
     expect(fac.active).toBe(true);
-    expect(fac.groups[0].entries.map((e) => [e.key, e.href, e.active])).toEqual([
-      ['facility:resources', '/facilities/PDE', false],
-      ['facility:calendar', '/facilities/PDE?tab=calendar', false],
-      ['facility:inspections', '/facilities/PDE?tab=inspections', true],
-      ['facility:maintenance', '/facilities/PDE?tab=maintenance', false],
-      ['facility:forms', '/facilities/PDE?tab=forms', false],
-      ['facility:equipment', '/facilities/PDE?tab=equipment', false],
-      ['facility:measurement', '/facilities/PDE?tab=measurement', false],
-      ['facility:api', '/facilities/PDE?tab=api', false],
-      ['facility:rates', '/facilities/PDE?tab=rates', false],
-      ['facility:consumables', '/facilities/PDE?tab=consumables', false],
+    expect(fac.entries.map((e) => [e.key, e.label, e.href, e.active])).toEqual([
+      ['facilities', 'Facilities', '/facilities', false],
+      ['facility', 'PDE', '/facilities/PDE', true],
     ]);
-    // Elsewhere, the tabs point at the last facility used.
-    expect(buildNav('coordinator', '/load', null, 'LAB67').sections.find((s) => s.key === 'facility')!.groups[0].entries[0].href).toBe('/facilities/LAB67');
-    // Without one, they wait for a facility to be chosen.
-    expect(buildNav('coordinator', '/load').sections.find((s) => s.key === 'facility')!.groups[0].entries[0].href).toBeNull();
+    // Elsewhere, the entry opens the last facility used; without one, the list only.
+    expect(buildNav('coordinator', '/load', 'LAB67').sections.find((s) => s.key === 'facility')!.entries[1].href).toBe('/facilities/LAB67');
+    expect(keys(buildNav('coordinator', '/load').sections.find((s) => s.key === 'facility')!.entries)).toEqual(['facilities']);
+    expect(buildNav('coordinator', '/facilities').sections.find((s) => s.key === 'facility')!.entries[0].active).toBe(true);
   });
 
-  it('the R&D director: planning, facility, reference, steering and the organisation', () => {
+  it('the R&D director: planning, facilities, reference, steering and the organisation', () => {
     const nav = buildNav('rd_director', '/admin/organisation');
     expect(nav.sections.map((s) => s.key)).toEqual(['planning', 'facility', 'reference', 'steering', 'admin']);
-    expect(keys(nav.sections[4].groups[0].entries)).toEqual(['admin-org']);
+    expect(keys(nav.sections[2].entries)).toEqual(['projects', 'people', 'rules']);
+    expect(keys(nav.sections[4].entries)).toEqual(['admin-org']);
     expect(nav.sections[4].active).toBe(true);
   });
 
   it('the administrator: the common block and the administration only', () => {
     const nav = buildNav('admin', '/admin/users');
-    expect(keys(nav.fixed)).toEqual([]);
     expect(nav.sections.map((s) => s.key)).toEqual(['admin']);
-    expect(nav.sections[0].groups[0].entries.find((e) => e.active)?.key).toBe('admin-users');
+    expect(nav.sections[0].entries.find((e) => e.active)?.key).toBe('admin-users');
   });
 
-  it('the facility switcher keeps the tab of a facility sheet, and opens the first tab from elsewhere', () => {
+  it('the facility tabs are paths; the switcher keeps the tab of a facility sheet, and opens the first tab from elsewhere', () => {
     expect(facilityCodeOf('/facilities/LAB%2067')).toBe('LAB 67');
     expect(facilityCodeOf('/planning')).toBeNull();
-    expect(swapFacilityInPath('/facilities/PDE', 'calendar', 'LAB67')).toBe('/facilities/LAB67?tab=calendar');
+    expect(facilityTabOf('/facilities/PDE/calendar')).toBe('calendar');
+    expect(facilityTabOf('/facilities/PDE', 'rates')).toBe('rates');
+    expect(facilityTabOf('/facilities/PDE')).toBe('resources');
+    expect(swapFacilityInPath('/facilities/PDE/calendar', null, 'LAB67')).toBe('/facilities/LAB67/calendar');
+    expect(swapFacilityInPath('/facilities/PDE', 'calendar', 'LAB67')).toBe('/facilities/LAB67/calendar');
     expect(swapFacilityInPath('/facilities/PDE', 'nope', 'LAB67')).toBe('/facilities/LAB67');
     expect(swapFacilityInPath('/load', 'calendar', 'LAB67')).toBe('/facilities/LAB67');
   });
@@ -70,5 +66,17 @@ describe('sidebar model (delivery 5b: themes, Facility section)', () => {
     expect(ids('coordinator').map(([id]) => id)).toEqual(['home', 'tasks', 'approvals', 'planning']);
     expect(ids('admin').map(([id]) => id)).toEqual(['home', 'tasks', 'approvals']);
     for (const role of ['project_lead', 'coordinator', 'admin'] as const) expect(baseNavProblems(baseNav('crucible', { hidden: hiddenBaseEntries(role) }))).toEqual([]);
+  });
+
+  it('the rail of every profile fits a 1366 × 768 screen (COQUE.md § 2 quater: 5 sections, 12 rows at most)', () => {
+    const rows: Record<string, number> = {};
+    for (const role of ROLE_KEYS) {
+      const shape = { base: baseNav('crucible', { hidden: hiddenBaseEntries(role) }).length, sections: buildNav(role, '/', 'PDE').sections.length };
+      expect(railProblem(shape), role).toBeNull();
+      rows[role] = railRows(shape);
+    }
+    // The R&D director has no « My test needs » (project lead, partner): 4 + 5 sections + the person.
+    expect(rows.rd_director).toBe(10);
+    expect(rows.admin).toBe(5);
   });
 });

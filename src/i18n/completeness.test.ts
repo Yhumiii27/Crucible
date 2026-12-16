@@ -14,7 +14,7 @@ import { frExact } from './translate';
 
 const SRC = path.join(process.cwd(), 'src');
 // Norma's components Crucible renders (norma/charte/ds): their strings go through Crucible's t(), so their French is here too.
-const NORMA_USED = ['ThemeToggle.tsx', 'AppShell.tsx', 'Sidebar.tsx', 'PageHeader.tsx', 'HeaderActions.tsx', 'HeaderTools.tsx', 'Drawer.tsx', 'BaseNav.tsx', 'MyTasks.tsx', 'MyApprovals.tsx', 'TaskParts.tsx'].map((f) =>
+const NORMA_USED = ['ThemeToggle.tsx', 'AppShell.tsx', 'Sidebar.tsx', 'PageHeader.tsx', 'HeaderActions.tsx', 'HeaderTools.tsx', 'Drawer.tsx', 'BaseNav.tsx', 'RailNav.tsx', 'MyTasks.tsx', 'MyApprovals.tsx', 'TaskParts.tsx'].map((f) =>
   path.join(process.cwd(), 'norma', 'charte', 'ds', f),
 );
 const EXCLUDED_DIRS = new Set([path.join(SRC, 'test')]);

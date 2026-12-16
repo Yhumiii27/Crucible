@@ -54,7 +54,7 @@ export async function remindMaintenance(db: DB, today: string, now = new Date())
     const already = await db.select({ id: notifications.id }).from(notifications).where(eq(notifications.title, title)).limit(1);
     if (already.length) continue;
     const to = await usersWithRole(db, ['facility_manager', 'coordinator'], [row.facilityCode]);
-    n += await notify(db, to, { kind: 'maintenance_due', title, href: `/facilities/${encodeURIComponent(row.facilityCode)}?tab=maintenance` }, { at: now });
+    n += await notify(db, to, { kind: 'maintenance_due', title, href: `/facilities/${encodeURIComponent(row.facilityCode)}/maintenance` }, { at: now });
   }
   return n;
 }
