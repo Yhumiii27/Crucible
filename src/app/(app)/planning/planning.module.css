@@ -39,6 +39,15 @@
   color: var(--color-neutral-500);
 }
 
+/* Norma 3.5 (60/30/10 rule, COQUE.md § 1 bis): the calendar's column headers sit on the secondary tone. */
+.grid thead th {
+  background: var(--color-secondary);
+  color: var(--color-neutral-300);
+  border-radius: 4px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 .facility th {
   padding-top: 10px;
   color: var(--color-neutral-200);

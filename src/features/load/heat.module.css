@@ -14,9 +14,12 @@
 }
 
 .head {
-  padding-bottom: 4px;
+  padding: 5px 6px; /* Norma 3.5 (60/30/10 rule): the calendar's header row sits on the secondary tone; */
+  margin: 0 -6px 2px; /* the negative margin keeps its columns aligned with the rows' */
+  border-radius: var(--radius-sm);
+  background: var(--color-secondary);
   font-size: 11px;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-300);
 }
 
 .caps {

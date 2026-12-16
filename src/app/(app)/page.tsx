@@ -55,21 +55,22 @@ export default async function HomePage() {
         <div className={s.helloName}>{`${t('Hello')}, ${viewer.name.split(' ')[0]}`}</div>
         <div className={s.helloSub}>{[t(ROLE_LABEL[viewer.role]), scopes.join(' · '), weekday].filter(Boolean).join(' · ')}</div>
       </div>
+      {/* Norma 3.5: the first tile shown is the page's main figure (`lead`, one per page at most). */}
       <KpiGrid min={170}>
         {queue && (
-          <KpiTile label={t('To decide')} value={queue.items.length} size="lg"
+          <KpiTile lead label={t('To decide')} value={queue.items.length} size="lg"
             sub={`${queue.openConflicts} ${t('conflicts')} · ${queue.openProposals} ${t('proposals')}`} href="/my/decisions" />
         )}
         {load && (
-          <KpiTile label={t('Bottlenecks in the next 26 weeks')} value={bottlenecks.length} size="lg" href="/load"
+          <KpiTile lead={!queue} label={t('Bottlenecks in the next 26 weeks')} value={bottlenecks.length} size="lg" href="/load"
             sub={bottlenecks[0] ? `${bottlenecks[0].subject} · ${t('Week of')} ${fmtDate(bottlenecks[0].monday, lang)}` : t('None')} />
         )}
         {load && <KpiTile label={t('Open needs not booked yet')} value={needsAhead.length} size="lg" sub={`${nf(needsAhead.reduce((a, n) => a + (n.spread?.remainingHalfDays ?? 0), 0) / 2)} ${t('days of tests')}`} />}
-        {needs && <KpiTile label={t('My open needs')} value={needs.needs.length} sub={`${needs.needs.filter((n) => n.late).length} ${t('late requests')}`} size="lg" href="/my/needs" />}
-        {!admin && <KpiTile label={t('Tests of the next 7 days')} value={week.length} size="lg" sub={`${week.filter((b) => b.status === 'requested').length} ${t('requested, to confirm')}`} />}
+        {needs && <KpiTile lead={!queue && !load} label={t('My open needs')} value={needs.needs.length} sub={`${needs.needs.filter((n) => n.late).length} ${t('late requests')}`} size="lg" href="/my/needs" />}
+        {!admin && <KpiTile lead={!queue && !load && !needs} label={t('Tests of the next 7 days')} value={week.length} size="lg" sub={`${week.filter((b) => b.status === 'requested').length} ${t('requested, to confirm')}`} />}
         {!admin && <KpiTile label={t('Visible facilities')} value={facilities.length} sub={facilities.map((f) => f.code).join(' · ') || '—'} size="lg" />}
         {!admin && viewer.role !== 'technician' && !load && <KpiTile label={t('Visible projects')} value={projects.length} size="lg" />}
-        {admin && <KpiTile label={t('Active profile')} value={t(ROLE_LABEL[viewer.role])} size="lg" />}
+        {admin && <KpiTile lead={!queue && !load && !needs} label={t('Active profile')} value={t(ROLE_LABEL[viewer.role])} size="lg" />}
       </KpiGrid>
 
       {toHandle.length > 0 && (
