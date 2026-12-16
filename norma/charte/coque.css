@@ -408,6 +408,11 @@
 .coque-seg-opt[aria-current='page'] { color: var(--color-on-accent); background: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
 .coque-seg-opt:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .coque-seg-count { font-variant-numeric: tabular-nums; font-size: 11px; color: var(--color-neutral-400); }
+.coque-seg-opt[aria-pressed='true'] .coque-seg-count,
+.coque-seg-opt[aria-current='true'] .coque-seg-count,
+.coque-seg-opt[aria-current='page'] .coque-seg-count,
+.coque-chip[aria-pressed='true'] .coque-chip-count,
+.coque-chip[aria-current='true'] .coque-chip-count { color: inherit; } /* Norma 3.5.1 : sur l'accent plein */
 /* Filtres à choix unique (puces). */
 .coque-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .coque-chip {

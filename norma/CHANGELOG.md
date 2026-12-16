@@ -1,5 +1,11 @@
 # Norma — journal des versions
 
+## 3.5.1 — 16 décembre 2026
+
+- **Compteurs sur l'accent plein** : le compteur d'un segment (`Segmented`, `.coque-seg-count`) ou d'une puce (`.coque-chip-count`)
+  choisis prend la couleur du texte de l'option (`--color-on-accent`) ; en gris, il était presque invisible en affichage
+  clair (relevé par Arche).
+
 ## 3.5.0 — 16 décembre 2026
 
 Décision du propriétaire du même jour : « validé pour le bleu nuit » (vérification de la règle 60/30/10 : l'accent ne couvrait
