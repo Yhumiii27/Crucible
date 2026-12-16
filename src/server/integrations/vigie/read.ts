@@ -119,7 +119,7 @@ export async function readVigieSuspensions(tx: Tx, by: ReadBy): Promise<ReadRepo
       .where(and(eq(bookings.resourceId, u.resourceId), inArray(bookings.status, ['requested', 'confirmed']), lt(bookings.startsAt, u.endsAt), gt(bookings.endsAt, u.startsAt)));
     for (const b of covered) {
       const to = await usersWithRole(tx, ['facility_manager', 'coordinator'], [b.facilityCode]);
-      await notify(tx, to, { kind: 'outside_works', title: `Outside works on a booked resource · ${b.ref} · ${b.code} · ${u.label}`, href: `/facilities/${encodeURIComponent(b.facilityCode)}?tab=calendar`, bookingId: b.id }, { at: now });
+      await notify(tx, to, { kind: 'outside_works', title: `Outside works on a booked resource · ${b.ref} · ${b.code} · ${u.label}`, href: `/facilities/${encodeURIComponent(b.facilityCode)}/calendar`, bookingId: b.id }, { at: now });
     }
   }
   if (rep.added || rep.changed || rep.removed) {

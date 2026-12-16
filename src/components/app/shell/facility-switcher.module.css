@@ -1,0 +1,35 @@
+/* Facility switcher in the page header of a facility sheet (Norma 3.4, COQUE.md § 2 quater). Values from the charte's
+   variables only. */
+.facPick {
+  position: relative;
+  display: inline-flex;
+}
+
+.facBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-neutral-800);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.facBtn:hover {
+  border-color: var(--color-neutral-600);
+}
+
+.facMenu {
+  z-index: 70;
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  .facBtn {
+    min-height: var(--touch-target);
+  }
+}

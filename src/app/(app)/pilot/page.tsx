@@ -25,7 +25,7 @@ import { getI18n, getViewer } from '@/server/session';
 const FIX: Partial<Record<ReadinessKey, (code?: string) => string>> = {
   resources: (code) => (code ? `/facilities/${code}` : '/facilities'),
   rules: () => '/rules',
-  inspections: (code) => (code ? `/facilities/${code}?tab=inspections` : '/facilities'),
+  inspections: (code) => (code ? `/facilities/${code}/inspections` : '/facilities'),
   people: () => '/people',
   projects: () => '/projects',
   history: () => '/planning',

@@ -57,8 +57,8 @@ export const SCREENS: readonly ScreenDef[] = [
   { id: 'propose', group: ARBITRATION, path: '/propose', title: 'Slot proposals', section: 'planning', roles: ['rd_director', 'coordinator'], delivery: 'L4' },
   { id: 'conflicts', group: ARBITRATION, path: '/conflicts', title: 'Conflicts & arbitration', section: 'planning', roles: ['rd_director', 'coordinator', 'safety'], delivery: 'L4' },
   { id: 'incidents', group: ARBITRATION, path: '/incidents', title: 'Incidents & scenarios', section: 'planning', roles: BUSINESS, delivery: 'L5' },
-  { id: 'facilities', path: '/facilities', title: 'Facilities', section: 'reference', roles: BUSINESS, delivery: 'L1' },
-  { id: 'facility', path: '/facilities/[code]', title: 'Facility', section: 'reference', roles: BUSINESS, delivery: 'L2' },
+  { id: 'facilities', path: '/facilities', title: 'Facilities', section: 'facility', roles: BUSINESS, delivery: 'L1' },
+  { id: 'facility', path: '/facilities/[code]', title: 'Facility', section: 'facility', roles: BUSINESS, delivery: 'L2' },
   { id: 'projects', path: '/projects', title: 'Projects', section: 'reference', roles: ['rd_director', 'coordinator', 'safety', 'facility_manager', 'project_lead', 'partner', 'viewer'], delivery: 'L1' },
   { id: 'project', path: '/projects/[code]', title: 'Project', section: 'reference', roles: ['rd_director', 'coordinator', 'safety', 'facility_manager', 'project_lead', 'partner', 'viewer'], delivery: 'L3' },
   { id: 'people', path: '/people', title: 'People & skills', section: 'reference', roles: ['rd_director', 'coordinator', 'facility_manager', 'safety'], delivery: 'L4' },
@@ -76,7 +76,7 @@ export const SCREEN_BY_ID = Object.fromEntries(SCREENS.map((s) => [s.id, s])) as
 /** Section titles (EN source strings). */
 export const SECTION_LABEL: Record<Exclude<Section, 'fixed'>, string> = {
   planning: 'Planning',
-  facility: 'Facility',
+  facility: 'Facilities',
   reference: 'Reference',
   steering: 'Steering',
   admin: 'Administration',

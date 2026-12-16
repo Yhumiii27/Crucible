@@ -119,9 +119,13 @@ async function main(): Promise<void> {
   check((await get('/notifications', 'admin')).status === 404, 'the administrator has no bell');
   const steer = await get('/dashboard?from=2026-09-28&to=2026-10-22', 'rd_director');
   check(steer.status === 200 && steer.body.includes('Tendance hebdomadaire') && steer.body.includes('Valeur de la capacité inoccupée') && steer.body.includes('Retards imputables aux moyens'), 'dashboard: weekly trend, value of the unused capacity, delays due to the resources');
-  // Delivery 5b: Keystone's shell — page search, header tools, "To decide", facility tabs, CSV export.
+  // Delivery 5b: Keystone's shell — page search, header tools, "To decide", facility tabs, CSV export. Norma 3.4: one icon per
+  // section (no theme headings any more), the current page's section open.
   const shell = await get('/load', 'coordinator');
-  check(shell.status === 200 && shell.body.includes('Aller à une page…') && shell.body.includes('Date d’état') && shell.body.includes('Planning et charge'), 'shell: page search, status date, menu themes');
+  check(shell.status === 200 && shell.body.includes('Aller à une page…') && shell.body.includes('Date d’état') && shell.body.includes('Sections du menu') && shell.body.includes('Planification') && shell.body.includes('Plan de charge'), 'shell: page search, status date, menu sections');
+  const objTabs = await get('/facilities/PDE/calendar', 'coordinator');
+  check(objTabs.status === 200 && objTabs.body.includes('Sections de l’installation') && objTabs.body.includes('Contrôles et entretien') && objTabs.body.includes('Changer d’installation'), 'facility sheet: object tabs by path, switcher in the header');
+  check((await get('/facilities/PDE/nope', 'coordinator')).status === 404, 'facility sheet: an unknown tab is not found');
   const decide = await get('/my/decisions', 'coordinator');
   check(decide.status === 200 && decide.body.includes('C-2026-0001') && decide.body.includes('R-2026-0001') && decide.body.includes('Arbitrer'), 'to decide: the conflict and the proposals of the coordinator');
   check((await get('/my/decisions', 'project_lead')).status === 404, '"To decide" is not in a project lead’s workspace');

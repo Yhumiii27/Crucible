@@ -1,6 +1,5 @@
-/* Crucible's own parts of the sidebar (Norma 2.0: brand, page search, entries, sections, groups, the account block and the
-   drawer come from norma/charte/coque.css): the facility switcher, the "View as" / account menus, a facility tab without a
-   facility chosen. Values from the charte's variables only. */
+/* Crucible's own parts of the sidebar (Norma 3.4: brand, page search, entries, sections, the account block and the drawer
+   come from norma/charte/coque.css): the "View as" / account menus. Values from the charte's variables only. */
 
 /* "View as" / account menu, above the charte's .coque-user block. */
 .viewAs {
@@ -100,99 +99,8 @@
   flex-direction: column;
 }
 
-/* Themes of a section. */
-.groupBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.groupBlock :global(.coque-group) {
-  cursor: default;
-}
-
-/* A facility tab while no facility is chosen. */
-.disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Facility switcher (Keystone's project switcher, in the Facility section). */
-.facPick {
-  position: relative;
-  margin: 2px 0 4px 4px;
-}
-
-.facBtn {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  padding: 5px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-neutral-800);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--text-small);
-  text-align: left;
-  cursor: pointer;
-}
-
-.facBtn:hover {
-  border-color: var(--color-neutral-600);
-}
-
-.facWho {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-  line-height: 1.25;
-}
-
-.facCode {
-  font-weight: var(--weight-strong);
-}
-
-.facTitle {
-  font-size: 11px;
-  color: var(--color-neutral-400);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.facMenu {
-  z-index: 70;
-}
-
 @media (max-width: 1024px), (pointer: coarse) {
-  .persona,
-  .facBtn {
+  .persona {
     min-height: var(--touch-target);
-  }
-}
-
-/* Sidebar reduced to its rail of icons (Norma 3.3, COQUE.md § 2 ter, > 1024 px): the facility switcher keeps its building
-   icon, centred; its name is read by assistive technologies only, like the entries' labels. */
-@media (min-width: 1025px) {
-  :global(.coque-side.is-narrow) .facPick {
-    margin: 2px 0 4px;
-  }
-  :global(.coque-side.is-narrow) .facBtn {
-    justify-content: center;
-    padding: 7px 0;
-  }
-  :global(.coque-side.is-narrow) .facWho {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  :global(.coque-side.is-narrow) .facBtn > :last-child {
-    display: none;
   }
 }

@@ -129,7 +129,7 @@ export async function remindConsumables(db: DB, today: string, now = new Date())
     const already = await db.select({ id: notifications.id }).from(notifications).where(eq(notifications.title, title)).limit(1);
     if (already.length) continue;
     const to = await usersWithRole(db, ['facility_manager', 'coordinator'], [c.facilityCode]);
-    n += await notify(db, to, { kind: 'consumable_alert', title, href: `/facilities/${encodeURIComponent(c.facilityCode)}?tab=consumables` }, { at: now });
+    n += await notify(db, to, { kind: 'consumable_alert', title, href: `/facilities/${encodeURIComponent(c.facilityCode)}/consumables` }, { at: now });
   }
   return n;
 }

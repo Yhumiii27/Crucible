@@ -88,7 +88,7 @@ describe('maintenance and calibration plans', () => {
     expect(await remindMaintenance(t.db, '2026-10-22')).toBeGreaterThan(0);
     const sent = await t.db.select().from(notifications).where(eq(notifications.kind, 'maintenance_due'));
     expect(new Set(sent.map((n) => n.title))).toEqual(new Set(['Maintenance or calibration due · PDE-ATM · Torque wrench · 2026-10-30']));
-    expect(sent[0].href).toBe('/facilities/PDE?tab=maintenance');
+    expect(sent[0].href).toBe('/facilities/PDE/maintenance');
     expect(await remindMaintenance(t.db, '2026-10-23')).toBe(0);
   });
 
