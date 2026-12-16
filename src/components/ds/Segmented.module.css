@@ -32,7 +32,8 @@
 
 .on,
 .on:hover {
-  color: var(--color-accent);
+  color: var(--color-on-accent); /* Norma 3.5: selected option filled (60/30/10 rule) */
+  background: var(--color-accent);
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
@@ -45,3 +46,6 @@
 @media (max-width: 1024px), (pointer: coarse) {
   .opt { min-height: 40px; }
 }
+
+/* Norma 3.5: the count of the selected (filled) option takes the on-accent text. */
+.on .count { color: var(--color-on-accent); }
